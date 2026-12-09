@@ -86,7 +86,9 @@ public final class Sched {
       if (FOLIA) {
          return new Fo(Bukkit.getGlobalRegionScheduler().runAtFixedRate(p, t -> r.accept(new Fo(t)), Math.max(1L, delay), Math.max(1L, period)));
       }
-      return new Bk(Bukkit.getScheduler().runTaskTimer(p, t -> r.accept(new Bk(t)), delay, period));
+      final Bk[] self = new Bk[1];
+      self[0] = new Bk(Bukkit.getScheduler().runTaskTimer(p, (Runnable) () -> r.accept(self[0]), delay, period));
+      return self[0];
    }
 
    public static Handle later(Plugin p, Runnable r, long delay) {
