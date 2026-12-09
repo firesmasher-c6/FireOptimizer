@@ -1,7 +1,7 @@
 name: FireOptimizer
 version: '${project.version}'
 main: dev.firesmasher.fireoptimizer.FireOptimizer
-api-version: '1.21.6'
+api-version: '1.21.11'
 folia-supported: true
 authors:
   - firesmasher
