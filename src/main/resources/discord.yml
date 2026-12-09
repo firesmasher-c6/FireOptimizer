@@ -1,0 +1,107 @@
+# FireOptimizer - Discord alerts for confirmed lag machines.
+# Reload with /fireoptimizer reload. Use as many bots and webhooks as you like.
+#
+# Placeholders (usable in every text value below):
+#   {player} {world} {x} {y} {z} {location} {reason} {id} {status} {frozen}
+#   {server} {time} {date}
+
+# Master switch. Nothing is sent while this is false.
+enabled: false
+
+# Seconds before the same machine can be announced again.
+detection-cooldown-seconds: 300
+
+# ---------------------------------------------------------------------------
+# Default message. Every bot / webhook uses this unless it defines its own
+# "message:" section (any single key can be overridden, e.g. just message.content).
+# Empty values are skipped.
+# ---------------------------------------------------------------------------
+message:
+  # Plain text above the embed (max 2000 characters).
+  content: ""
+  # Who to ping. Role/user values are Discord IDs.
+  mentions:
+    everyone: false
+    roles: []
+    users: []
+  embed:
+    enabled: true
+    title: "Lag machine detected"
+    description: ""
+    url: ""
+    # Hex (#FF4D48) or decimal. frozen-color is used when the machine was frozen.
+    color: "#FF4D48"
+    frozen-color: "#3BA55D"
+    timestamp: true
+    author:
+      name: ""
+      icon-url: ""
+      url: ""
+    thumbnail-url: ""
+    image-url: ""
+    footer:
+      text: "{server}"
+      icon-url: ""
+    fields:
+      - name: "Player"
+        value: "{player}"
+        inline: true
+      - name: "Location"
+        value: "{x}, {y}, {z}"
+        inline: true
+      - name: "World"
+        value: "{world}"
+        inline: true
+      - name: "Reason"
+        value: "{reason}"
+        inline: false
+      - name: "Freeze"
+        value: "{frozen}"
+        inline: true
+
+# ---------------------------------------------------------------------------
+# Webhooks - no bot needed. Add more entries with any unique name.
+# ---------------------------------------------------------------------------
+webhooks:
+  main:
+    enabled: false
+    url: ""
+    # Name and avatar shown on the webhook message (empty = webhook's own).
+    username: "FireOptimizer"
+    avatar-url: ""
+    # Post into a thread / forum post (thread ID, optional).
+    thread-id: ""
+    # Only send for frozen machines.
+    only-frozen: false
+    # Only send for these worlds (empty = all).
+    worlds: []
+    # Optional per-webhook overrides of the default message above, e.g.:
+    # message:
+    #   content: "Lag alert!"
+    #   mentions:
+    #     roles: ["123456789012345678"]
+    #   embed:
+    #     title: "Staff alert"
+  # staff:
+  #   enabled: true
+  #   url: "https://discord.com/api/webhooks/ID/TOKEN"
+  #   username: "Lag Watch"
+  #   avatar-url: "https://example.com/avatar.png"
+
+# ---------------------------------------------------------------------------
+# Bots - each bot can post to several channels. Add more with any unique name.
+# ---------------------------------------------------------------------------
+bots:
+  main:
+    enabled: false
+    token: ""
+    channel-ids: []
+    # ONLINE, IDLE, DO_NOT_DISTURB, INVISIBLE
+    status: ONLINE
+    # PLAYING, WATCHING, LISTENING, COMPETING (empty text = no activity)
+    activity:
+      type: WATCHING
+      text: ""
+    only-frozen: false
+    worlds: []
+    # message: (same keys as the default message; optional override)

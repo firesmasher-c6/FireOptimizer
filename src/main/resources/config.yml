@@ -1,0 +1,485 @@
+# FireOptimizer by firesmasher. Based on KZOptimizer by KAIZEN.
+
+general:
+  # Print the "enabled" line in the console on startup.
+  startup-summary: true
+  legacy-config-migrated: true
+  feature-settings-migrated: true
+
+# /fireoptimizer gui - the native dialog menu (Paper 1.21.6+).
+# Everything below can also be edited from inside the menu (Settings page).
+gui:
+  enabled: true
+  permission: fireoptimizer.gui
+  settings-permission: fireoptimizer.admin   # needed to open the Settings pages
+  columns: 2                    # buttons per row on the main board
+  button-width: 150             # 1-1024
+  wide-button-width: 300        # list buttons (machines, warnings) and form buttons
+  can-close-with-escape: true
+  pause-singleplayer: false     # pauses the game in singleplayer while a dialog is open
+  click-sound:
+    enabled: true
+    sound: UI_BUTTON_CLICK
+    volume: 0.5
+    pitch: 1.2
+  # Hide a button with enabled: false. "permission" is an extra permission needed to
+  # click it ("" = only the gui permission above).
+  buttons:
+    performance:     { enabled: true, permission: "" }
+    machines:        { enabled: true, permission: "" }
+    redstone:        { enabled: true, permission: fireoptimizer.redstone }
+    worlds:          { enabled: true, permission: "" }
+    auto-optimizer:  { enabled: true, permission: fireoptimizer.optimize }
+    optimize-now:    { enabled: true, permission: fireoptimizer.optimize }
+    settings:        { enabled: true, permission: fireoptimizer.admin }
+    warnings:        { enabled: true, permission: fireoptimizer.warnings }
+    reload:          { enabled: true, permission: fireoptimizer.admin }
+    refresh:         { enabled: true, permission: "" }
+
+notifications:
+  enabled: true
+  console-alerts: true          # also print lag machine alerts to the console
+  detection-alerts: true
+  alert-permission: fireoptimizer.alerts   # "Op" alert types go to players with this permission
+  # Where in-game lag machine alerts show up. Enable any combination.
+  types:
+    message-op: true            # chat message to players with the alert permission
+    broadcast: false            # chat message to every online player
+    actionbar-op: false         # actionbar to players with the alert permission
+    actionbar-global: false     # actionbar to every online player
+  actionbar-duration-seconds: 5 # how long actionbar alerts stay visible
+
+# Minecraft-style log file: logs/latest.log, archived as yyyy-MM-dd-N.log.gz.
+logging:
+  enabled: true
+  directory: logs               # inside the plugin folder
+  level: INFO                   # lowest level written: FINE, INFO, WARNING, SEVERE
+  compress: true                # gzip finished logs
+  rotate-daily: true            # start a new latest.log at midnight
+  max-size-mb: 10               # also rotate when latest.log gets this big (0 = off)
+  max-files: 30                 # keep this many archived logs (0 = keep all)
+
+sound-alerts:
+  enabled: true
+  sound: BLOCK_NOTE_BLOCK_PLING
+  volume: 1.0
+  pitch: 1.0
+  cooldown-seconds: 30
+
+performance:
+  interval-seconds: 10
+  world-scan-interval-seconds: 30
+  history-samples: 120
+  # Used to classify the server as WARNING / CRITICAL.
+  thresholds:
+    warning-tps: 18.5
+    critical-tps: 16.0
+    warning-mspt: 50.0
+    critical-mspt: 80.0
+
+profiler:
+  history-samples: 360
+  plugin-task-warning: 100
+
+auto-optimization:
+  enabled: true
+  interval-seconds: 20
+  adaptive:
+    elevated-threshold-scale: 0.75
+    critical-threshold-scale: 0.5
+
+optimization-profiles:
+  active: BALANCED   # BALANCED | PERFORMANCE | EXTREME | CUSTOM
+
+lag-detection:
+  enabled: true
+  window-seconds: 10
+  scan-interval-seconds: 1
+  # Detection scan period in ticks (20 ticks = 1 second). Overrides scan-interval-seconds; lower = faster checks.
+  scan-interval-ticks: 4
+  # Hot candidates analysed per scan while TPS is under pressure (the normal limit is freeze.max-analysis-candidates-per-scan).
+  pressure-scan-candidates: 24
+  # Extra detectors. Each one watches one kind of activity and uses its own threshold below.
+  extra-detectors:
+    tnt: true               # TNT cannons / TNT spam (explosions per window)
+    falling-blocks: true    # sand / gravel / anvil duplicators and cannons
+    fluids: false           # water / lava flow machines (very frequent event: off by default)
+    fluids-only-under-load: true   # when fluids is on, only count flow while TPS is below 19
+    deaths: true            # mob grinders / kill chambers (per chunk)
+    crafters: true          # auto-crafter spam
+  fast-detection-passes: 2
+  fast-detection-delay-ticks: 1
+  history-samples: 500
+  max-tracked-chunks: 4096
+  alerts:
+    repeat-cooldown-seconds: 30
+  # Events per window (window-seconds) before a block type counts as lag activity.
+  # They are scaled automatically by the active optimization level.
+  thresholds:
+    redstone-clock: 100
+    hopper-clock: 100
+    dispenser-activity: 100
+    dropper-activity: 100
+    piston-activity: 100
+    observer-activity: 100
+    tnt-activity: 60
+    falling-block-activity: 100
+    fluid-activity: 400
+    death-activity: 100
+    crafter-activity: 100
+    block-activity: 100
+    entity-activity: 100
+  chunks:
+    max-loads-per-window: 40
+  items:
+    max-spawns-per-window: 80
+  redstone:
+    max-updates-per-window: 500
+  hopper:
+    max-transfers-per-window: 300
+  automatic-tps-protection:
+    enabled: true
+    threshold: 17.0
+  confirmation:
+    server-impact-tps: 18.5
+    server-impact-mspt: 50.0
+    minimum-impact-samples: 1
+  farm-protection:
+    enabled: true
+    automatic-mitigation: false
+    require-server-impact: true
+    minimum-component-blocks: 10
+  ownership:
+    maximum-records: 100000
+    minimum-attributed-components: 2   # placed blocks needed before an owner is named
+    dominance: 0.6                     # share of attributed blocks one player must have placed
+    # When nobody owns the machine reliably, alerts still name the likeliest player
+    # (last to use its lever/button, nearest online player, or last seen in its chunks).
+    # This is only a hint for staff: warnings, kicks and bans are never based on it.
+    suspect:
+      enabled: true
+      nearby-radius: 64.0
+      window-minutes: 30
+  punishment:
+    action: ALERT        # ALERT | KICK | BAN
+    minimum-confidence: 0.9
+    ban-days: 30
+
+freeze:
+  enabled: true
+  auto-freeze: true
+  persist: true                 # keep frozen machines across restarts (frozen.yml)
+  auto-unfreeze: false
+  auto-unfreeze-duration-seconds: 3600
+  analysis-radius: 4
+  max-analysis-blocks: 512
+  max-analysis-candidates-per-scan: 8
+  minimum-component-blocks: 10
+  minimum-confirmation-scans: 2
+  minimum-events-over-threshold: 2.0
+  confirmation-cooldown-seconds: 120
+
+rollback:
+  enabled: true
+  history-file: removal-history.dat
+  max-history: 100
+
+removal-protection:
+  enabled: true
+  admin-bypass: true
+  protected-block-types: []
+  protected-regions: []
+  whitelisted-worlds: []
+
+protection:
+  enabled: true
+  bypass-radius: 16
+  redstone-on-critical: true
+  thresholds:
+    warning-tps: 18.0
+    critical-tps: 15.0
+    warning-mspt: 55.0
+    critical-mspt: 90.0
+
+# Redstone switches. "enabled: false" holds all redstone, pistons, dispensers and droppers still (nothing is
+# broken). A world can override it under redstone.worlds.<world>.enabled. Change it from the menu or with
+# /fireoptimizer redstone <on|off|status> [world].
+redstone:
+  enabled: true
+  bypass-radius: 16
+  admin-bypass-permission: fireoptimizer.bypass
+  disable-powered-hopper-transfers: false
+  protection:
+    cancel-related-physics: false
+  hopper-protection:
+    enabled: false
+  exceptions:
+    materials: []
+  world-exceptions: []
+
+# Temporary event throttling for a chunk that was flagged as lag (redstone/hopper/piston events).
+chunk-optimizer:
+  safe-event-mitigation:
+    enabled: false
+    duration-seconds: 20
+    recheck-delay-seconds: 30
+
+chunk-governor:
+  enabled: true
+  max-loaded-chunks-per-world: 0
+  activity-protection-seconds: 30
+  safe-unloading:
+    enabled: false
+    max-unloads-per-pass: 4
+
+entity-governor:
+  enabled: true
+  limits:
+    mobs-per-world: 500
+    items-per-world: 300
+  protected-entities: []
+
+item-cleanup:
+  enabled: false
+  cooldown-seconds: 300
+  minimum-age-seconds: 300
+  chunks-per-tick: 1
+  max-chunks-per-run: 64
+  max-entities-per-chunk: 512
+  max-removals-per-run: 100
+  removable-materials:
+    - COBBLESTONE
+    - DIRT
+    - GRAVEL
+    - ANDESITE
+    - DIORITE
+    - GRANITE
+    - NETHERRACK
+    - ROTTEN_FLESH
+    - SPIDER_EYE
+
+# Smart ClearLag: no timed server-wide wipe. When a chunk holds a lot of scattered dropped items, everyone near it
+# gets an actionbar countdown and then only that chunk's dropped items are removed.
+smart-clear:
+  enabled: false                # global switch
+  item-threshold: 150           # dropped items in one chunk that start a countdown
+  countdown-seconds: 10
+  notify-radius-chunks: 3       # players within this many chunks of the chunk see the countdown
+  scan-interval-seconds: 5
+  cooldown-seconds: 60          # a chunk is left alone this long after a clear
+  minimum-item-age-seconds: 5   # freshly dropped items are never removed
+  cancel-if-below-percent: 50   # skip the clear if players picked up items and fewer than this % of the threshold remain
+  max-removals-per-chunk: 2000
+  disabled-worlds: []           # e.g. [world_nether]
+  disabled-regions: []          # cuboid "world:minX,minY,minZ|maxX,maxY,maxZ" or WorldGuard "wg:regionName"
+  keep:
+    named-items: true
+    enchanted-items: true
+    shulker-boxes: true
+    materials:
+      - NETHERITE_INGOT
+      - NETHERITE_SCRAP
+      - DIAMOND
+      - EMERALD
+      - ELYTRA
+      - TOTEM_OF_UNDYING
+      - ENCHANTED_GOLDEN_APPLE
+      - NETHER_STAR
+      - BEACON
+
+memory:
+  warning-percent: 85.0
+  critical-percent: 95.0
+  cache-cleanup:
+    enabled: true
+
+warnings:
+  enabled: true
+  maximum: 10
+  ban-days: 30
+  detection-cooldown-seconds: 120
+
+# ---- FireOptimizer's own features ----
+fireoptimizer:
+  # Cancels spawns in chunks that already hold too many mobs.
+  mob-limiter:
+    enabled: true
+    max-mobs-per-chunk: 60
+    max-same-type-per-chunk: 30
+    skip-named-mobs: true       # name-tagged mobs are never blocked
+    disabled-worlds: []         # worlds where the limiter does nothing
+    spawn-reasons:
+      - NATURAL
+      - SPAWNER
+      - BREEDING
+      - EGG
+    exempt-types:
+      - VILLAGER
+      - IRON_GOLEM
+  # Compresses primed TNT: TNT that ignites in the same block / spot becomes ONE entity.
+  # Its blast radius grows with the stack size (cube root, capped), so huge TNT blocks cost one entity.
+  tnt-compression:
+    enabled: true
+    merge-radius: 1.0               # blocks; primed TNT this close together merge
+    max-fuse-difference-ticks: 10   # only TNT with a similar fuse merges
+    max-stack: 256                  # most TNT one entity can stand for
+    max-radius-multiplier: 4.0      # biggest blast-radius multiplier
+    disabled-worlds: []
+  # Shrinks the entity count of a chunk: merges items and XP orbs, trims piles, removes surplus mobs.
+  entity-minimizer:
+    enabled: true
+    interval-seconds: 30            # time between full passes over the loaded chunks
+    chunks-per-tick: 8              # work budget per tick
+    min-entities-in-chunk: 20       # chunks with fewer entities are skipped
+    disabled-worlds: []
+    items:
+      enabled: true
+      merge-distance: 4.0           # identical item stacks this close merge (up to max stack size)
+      max-per-chunk: 80             # oldest items beyond this are removed
+    xp-orbs:
+      enabled: true
+      merge-distance: 6.0           # nearby XP orbs merge into one
+    mobs:
+      enabled: true
+      max-per-chunk: 80             # surplus mobs beyond this are removed (most common type first)
+      remove-persistent: false      # false = only mobs that would despawn anyway; named, tamed, leashed and riding mobs are never removed
+      exempt-types:
+        - VILLAGER
+        - IRON_GOLEM
+  # Gravity blocks (sand, gravel, concrete powder, anvils...) and primed TNT. Nothing is deleted:
+  # blocks over the cap simply wait in place and fall a moment later.
+  gravity-optimizer:
+    enabled: true
+    falling-blocks:
+      enabled: true
+      max-per-chunk: 48           # falling blocks allowed in the air per chunk (scaled down automatically under load)
+      max-per-world: 500          # ... and per world
+      only-under-load: false      # true = only limit while the adaptive optimizer is above NORMAL
+    tnt-explosions:
+      enabled: true
+      max-block-explosions-per-chunk-per-tick: 8   # extra blasts in one chunk in one tick still hurt entities but stop breaking blocks
+      only-under-load: true
+    disabled-worlds: []
+  # Extra optimizations. All off by default, reversible, nothing is deleted.
+  extras:
+    disabled-worlds: []
+    # Spawners stop spawning while too many mobs already stand around them.
+    spawner-throttle:
+      enabled: false
+      radius: 16
+      max-nearby-mobs: 12
+      scale-with-load: true       # the cap shrinks while the adaptive optimizer is ELEVATED / CRITICAL
+    # Villagers fully walled in (all 4 sides, feet and head) stop thinking. They wake up when a player trades.
+    villager-lobotomizer:
+      enabled: false
+      interval-seconds: 10
+      wake-seconds: 30            # how long a villager stays awake after a player interacts with it
+    # Caps minecarts and boats per chunk.
+    vehicle-limiter:
+      enabled: false
+      max-per-chunk: 16
+    # Ender pearls cannot teleport into unloaded chunks (stops chunk-loading lag machines).
+    pearl-guard:
+      enabled: false
+      only-under-load: false
+      message: "<red>You cannot pearl into unloaded chunks."
+    # Caps armor stands, item frames and paintings per chunk.
+    decoration-limiter:
+      enabled: false
+      max-armor-stands-per-chunk: 32
+      max-item-frames-per-chunk: 48
+      message: "<red>This chunk has too many decorations."
+    # Lowers every player's send distance while the server is under load; restored afterwards.
+    view-distance-scaler:
+      enabled: false
+      trigger-level: ELEVATED     # ELEVATED | CRITICAL
+      send-distance: 6            # chunks (2-32)
+    # Wither skulls and fireballs that miss keep flying forever; remove them after a short lifetime.
+    fireball-cleanup:
+      enabled: true
+      max-age-seconds: 15
+    # Fire spreads less while the server is under load.
+    fire-throttle:
+      enabled: false
+      spread-cancel-chance-elevated: 0.4
+      spread-cancel-chance-critical: 0.85
+  # /fireoptimizer bar - live TPS / MSPT / RAM boss bar.
+  performance-bar:
+    update-ticks: 20
+    overlay: PROGRESS           # PROGRESS | NOTCHED_6 | NOTCHED_10 | NOTCHED_12 | NOTCHED_20
+    good-tps: 18.5              # at or above: "good" color
+    warn-tps: 15.0              # at or above: "warn" color, below: "bad" color
+    colors:                     # MiniMessage color names or #hex
+      good: "#55b5ff"
+      warn: yellow
+      bad: red
+    bar-colors:                 # BLUE, GREEN, PINK, PURPLE, RED, WHITE, YELLOW
+      good: BLUE
+      warn: YELLOW
+      bad: RED
+  # /fireoptimizer topchunks [count]
+  top-chunks:
+    default-count: 10
+    max-count: 25
+  # Mob AI culling: mobs with no player within active-radius stop thinking until one comes near.
+  # Reversible: they wake up when the feature is switched off, on reload, and before their chunk unloads.
+  mob-ai-culling:
+    enabled: false
+    active-radius: 48           # blocks (8-512)
+    check-interval-seconds: 5
+    only-under-load: true       # only while the adaptive optimizer is above NORMAL
+    disabled-worlds: []
+    exempt-types:               # these mobs are never put to sleep (named, leashed, tamed and ridden mobs never are)
+      - VILLAGER
+      - WANDERING_TRADER
+      - IRON_GOLEM
+      - ENDER_DRAGON
+      - WITHER
+      - WARDEN
+  # Dynamic simulation distance: lowers each world's simulation distance while the adaptive optimizer is
+  # at or above trigger-level, and puts it back afterwards.
+  dynamic-distance:
+    enabled: false
+    trigger-level: ELEVATED     # ELEVATED | CRITICAL
+    simulation-distance: 6      # chunks (2-32)
+    disabled-worlds: []
+  # Removes arrows stuck in blocks. Tridents and named arrows are never touched.
+  arrow-cleanup:
+    enabled: false
+    max-age-seconds: 60
+    interval-seconds: 30
+    remove-pickupable: false    # also remove arrows a player could still pick up
+    disabled-worlds: []
+  # Armor stand lag machines: stands crammed into one block (often pushed around by soul sand / magma + water
+  # bubble columns, slime / honey blocks or pistons) or a chunk full of them. Scans in small time-capped slices.
+  armor-stand-guard:
+    enabled: true
+    # time between full passes over the loaded chunks
+    interval-seconds: 10
+    # work budget per tick
+    chunks-per-tick: 4
+    # chunks with fewer armor stands are skipped
+    min-stands-in-chunk: 6
+    # armor stands standing in the same block before it counts as cramming
+    max-per-block: 4
+    # armor stands in one chunk before the chunk is flagged
+    max-per-chunk: 64
+    # check for bubble columns, soul sand, magma, slime, honey and pistons near the crammed block (shown in the alert)
+    detect-pushers: true
+    # true = only flag a crammed block when one of those pushers is nearby (chunk totals still flag)
+    only-flag-with-pusher: false
+    # refuse to spawn (player, dispenser...) an armor stand into a block that is already full
+    prevent-spawn-in-crammed-block: true
+    # ALERT | TRIM | ALERT_TRIM  (TRIM removes the surplus stands of a crammed block)
+    action: ALERT_TRIM
+    alert-cooldown-seconds: 60
+    # name-tagged and marker armor stands (holograms) are never flagged-removed
+    skip-named: true
+    skip-markers: true
+    trim:
+      # oldest stands stay, newest go
+      keep-per-block: 2
+      max-removals-per-run: 200
+      # drop the removed stands' gear and one armor stand item per block, so nothing is lost
+      drop-items: true
+    disabled-worlds: []

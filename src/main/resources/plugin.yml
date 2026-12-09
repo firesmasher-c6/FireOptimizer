@@ -1,0 +1,46 @@
+name: FireOptimizer
+version: '${project.version}'
+main: dev.firesmasher.fireoptimizer.FireOptimizer
+api-version: '1.21.6'
+folia-supported: true
+authors:
+  - firesmasher
+description: Server optimizer by firesmasher (Paper 1.21.6 - 26.x, Folia 1.21.11 - 26.x). Originally based on KZOptimizer by KAIZEN.
+libraries:
+  - net.dv8tion:JDA:5.6.1
+commands:
+  fireoptimizer:
+    description: FireOptimizer main command
+    usage: /<command> help
+    aliases: [fopt]
+permissions:
+  fireoptimizer.admin:
+    description: Every FireOptimizer command
+    default: op
+    children:
+      fireoptimizer.gui: true
+      fireoptimizer.optimize: true
+      fireoptimizer.redstone: true
+      fireoptimizer.protection: true
+      fireoptimizer.warnings: true
+      fireoptimizer.alerts: true
+      fireoptimizer.teleport: true
+  fireoptimizer.gui:
+    default: op
+  fireoptimizer.optimize:
+    default: op
+  fireoptimizer.redstone:
+    default: op
+  fireoptimizer.protection:
+    default: op
+  fireoptimizer.warnings:
+    default: op
+  fireoptimizer.alerts:
+    description: Receive lag machine alerts
+    default: op
+  fireoptimizer.teleport:
+    description: Teleport to a machine from the menu
+    default: op
+  fireoptimizer.bypass:
+    description: Redstone / removal protection bypass near this player
+    default: false
