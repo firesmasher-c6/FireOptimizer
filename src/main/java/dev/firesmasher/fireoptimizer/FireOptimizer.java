@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.0.0+1.1.3
+ *  Full version  : 1.1.0+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -26,8 +26,6 @@
  *    X       : X.com/@FireSmasher
  *    YouTube : YouTube.com/@FireSmasher
  * ----------------------------------------------------------------------------
- *
- *  Private | Personal Use
  * ============================================================================
  */
 
@@ -138,12 +136,14 @@ public final class FireOptimizer extends JavaPlugin {
       this.discordBotManager.start();
       this.features = new FireFeatures(this);
       this.features.enable();
+      this.webSessions.start();
       if (this.getConfiguration("config.yml").getBoolean("general.startup-summary", true)) {
          this.loggerUtils.info("FireOptimizer " + this.getPluginMeta().getVersion() + " by firesmasher enabled (based on KZOptimizer by KAIZEN, now an independent codebase).");
       }
    }
 
    public void onDisable() {
+      this.webSessions.shutdown();
       if (this.features != null) {
          this.features.disable();
       }
@@ -272,7 +272,19 @@ public final class FireOptimizer extends JavaPlugin {
          this.features.reload();
       }
 
-      this.getLogger().info("Configuration and messages.yml reloaded.");
+      this.getLogger().info("Configuration and the language file reloaded.");
+   }
+
+   private final dev.firesmasher.fireoptimizer.cases.CaseRecorder caseRecorder = new dev.firesmasher.fireoptimizer.cases.CaseRecorder(this);
+
+   public dev.firesmasher.fireoptimizer.cases.CaseRecorder getCaseRecorder() {
+      return this.caseRecorder;
+   }
+
+   private final dev.firesmasher.fireoptimizer.web.WebSessions webSessions = new dev.firesmasher.fireoptimizer.web.WebSessions(this);
+
+   public dev.firesmasher.fireoptimizer.web.WebSessions getWebSessions() {
+      return this.webSessions;
    }
 
    public FireFeatures getFeatures() {

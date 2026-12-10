@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.0.0+1.1.3
+ *  Full version  : 1.1.0+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -26,8 +26,6 @@
  *    X       : X.com/@FireSmasher
  *    YouTube : YouTube.com/@FireSmasher
  * ----------------------------------------------------------------------------
- *
- *  Private | Personal Use
  * ============================================================================
  */
 
@@ -140,12 +138,12 @@ public final class GUIManager {
       Map<String, PerformanceData.WorldPerformance> worlds = this.plugin.getEntityManager().latest();
       int chunks = this.plugin.getChunkOptimizer().loadedChunksByWorld().values().stream().mapToInt(Integer::intValue).sum();
       int entities = worlds.values().stream().mapToInt(PerformanceData.WorldPerformance::entities).sum();
-      String sampling = messages.text("gui.status.sampling");
-      String tps = data == null ? sampling : PerformanceUtils.format(data.tps1m());
-      String mspt = data == null ? sampling : PerformanceUtils.format(data.mspt());
-      String ram = data == null ? sampling : MemoryUtils.formatBytes(data.usedMemory()) + " / " + MemoryUtils.formatBytes(data.maxMemory());
-      String cpu = data != null && !(data.cpuPercent() < 0.0) ? PerformanceUtils.format(data.cpuPercent()) + "%" : messages.text("gui.status.unavailable");
-      String sources = data == null ? sampling : messages.format("gui.status.sources", Map.of("count", this.plugin.getLagDetectionManager().report(data).sources().size()));
+      Component sampling = Component.text(messages.text("gui.status.sampling"));
+      Component tps = data == null ? sampling : health(PerformanceUtils.format(data.tps1m()), data.tps1m() >= 19.0 ? 0 : data.tps1m() >= 15.0 ? 1 : 2);
+      Component mspt = data == null ? sampling : health(PerformanceUtils.format(data.mspt()), data.mspt() <= 40.0 ? 0 : data.mspt() <= 50.0 ? 1 : 2);
+      Component ram = data == null ? sampling : Component.text(MemoryUtils.formatBytes(data.usedMemory()) + " / " + MemoryUtils.formatBytes(data.maxMemory()));
+      Component cpu = Component.text(data != null && !(data.cpuPercent() < 0.0) ? PerformanceUtils.format(data.cpuPercent()) + "%" : messages.text("gui.status.unavailable"));
+      Component sources = data == null ? sampling : this.kit.text("gui.status.sources", "count", this.plugin.getLagDetectionManager().report(data).sources().size());
       int active = this.plugin.getLagDetectionManager().recentConfirmed().size();
       int frozen = this.plugin.getFreezeManager().activeCount();
 
@@ -154,8 +152,7 @@ public final class GUIManager {
       lines.add(this.kit.text("gui.status.memory", "ram", ram, "cpu", cpu));
       lines.add(this.kit.text("gui.status.world", "chunks", chunks, "entities", entities));
       lines.add(this.kit.text("gui.status.machines", "active", active, "sources", sources));
-      lines.add(this.kit.text("gui.status.frozen", "frozen", frozen));
-      lines.add(this.kit.text("gui.status.redstone", "state", this.redstoneState()));
+      lines.add(this.kit.text("gui.status.frozen", "frozen", frozen, "state", this.redstoneState()));
       if (this.config().getBoolean("fireoptimizer.mob-ai-culling.enabled", false) || this.config().getBoolean("fireoptimizer.dynamic-distance.enabled", false)) {
          lines.add(
             this.kit.text(
@@ -169,20 +166,25 @@ public final class GUIManager {
       return lines;
    }
 
-   private String redstoneState() {
+   /** 0 = healthy, 1 = strained, 2 = bad, shown in the theme's success / warning / critical colors. */
+   private Component health(String value, int level) {
+      return this.kit.text(level == 0 ? "gui.state.good" : level == 1 ? "gui.state.strained" : "gui.state.bad", "value", value);
+   }
+
+   private Component redstoneState() {
       RedstoneManager redstone = this.plugin.getRedstoneManager();
       if (this.plugin.getProtectionManager().redstoneRestrictedByPerformance()) {
-         return this.plugin.getMessageManager().text("gui.state.redstone-paused");
+         return this.kit.text("gui.state.redstone-paused");
       }
 
       long off = this.plugin.getServer().getWorlds().stream().filter(world -> redstone.isWorldDisabled(world.getName())).count();
       if (off == 0L) {
-         return this.plugin.getMessageManager().text("gui.state.redstone-on");
+         return this.kit.text("gui.state.redstone-on");
       }
 
       return off == this.plugin.getServer().getWorlds().size()
-         ? this.plugin.getMessageManager().text("gui.state.redstone-off")
-         : this.plugin.getMessageManager().format("gui.state.redstone-partial", Map.of("count", off));
+         ? this.kit.text("gui.state.redstone-off")
+         : this.kit.text("gui.state.redstone-partial", "count", off);
    }
 
    private void toggleAuto(Player player) {

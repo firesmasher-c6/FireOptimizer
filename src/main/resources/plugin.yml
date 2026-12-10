@@ -8,11 +8,22 @@ authors:
 description: Server optimizer by firesmasher (Paper 1.21.6 - 26.x, Folia 1.21.11 - 26.x). Originally based on KZOptimizer by KAIZEN.
 libraries:
   - net.dv8tion:JDA:5.6.1
+# Lag case uploads (/fo case). Kept here, inside the jar, so servers can't change where cases go.
+cases:
+  enabled: true
+  upload-url: "https://flnodes.go.altare.global/fireoptimizer/api/v1/cases"
+  default-seconds: 30            # 5-300
+# Live web map (/fo web viewer|admin).
+web:
+  enabled: true
+  url: "https://flnodes.go.altare.global/fireoptimizer"
+  session-minutes: 60            # how long one approved login lasts
+  chunks-per-pass: 4             # map render speed (a pass runs every 2 ticks)
 commands:
   fireoptimizer:
     description: FireOptimizer main command
     usage: /<command> help
-    aliases: [fopt]
+    aliases: [fopt, fo]
 permissions:
   fireoptimizer.admin:
     description: Every FireOptimizer command
@@ -25,6 +36,8 @@ permissions:
       fireoptimizer.warnings: true
       fireoptimizer.alerts: true
       fireoptimizer.teleport: true
+      fireoptimizer.case: true
+      fireoptimizer.web: true
   fireoptimizer.gui:
     default: op
   fireoptimizer.optimize:
@@ -34,6 +47,12 @@ permissions:
   fireoptimizer.protection:
     default: op
   fireoptimizer.warnings:
+    default: op
+  fireoptimizer.case:
+    description: Record and upload lag cases
+    default: op
+  fireoptimizer.web:
+    description: Open the live web map
     default: op
   fireoptimizer.alerts:
     description: Receive lag machine alerts

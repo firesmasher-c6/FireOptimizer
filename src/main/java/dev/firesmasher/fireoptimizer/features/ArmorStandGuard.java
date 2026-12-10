@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.0.0+1.1.3
+ *  Full version  : 1.1.0+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -26,8 +26,6 @@
  *    X       : X.com/@FireSmasher
  *    YouTube : YouTube.com/@FireSmasher
  * ----------------------------------------------------------------------------
- *
- *  Private | Personal Use
  * ============================================================================
  */
 
@@ -265,7 +263,7 @@ final class ArmorStandGuard implements Listener {
          return;
       }
 
-      Component message = Component.text("[FireOptimizer] ", NamedTextColor.GOLD).append(Component.text(line, NamedTextColor.RED));
+      Component message = this.plugin.getMessageManager().component("prefix", java.util.Map.of()).append(Component.text(line, NamedTextColor.RED));
       String permission = settings.getString("notifications.alert-permission", "fireoptimizer.alerts");
       boolean everyone = settings.getBoolean("notifications.types.broadcast", false);
       for (Player player : Bukkit.getOnlinePlayers()) {

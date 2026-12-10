@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.0.0+1.1.3
+ *  Full version  : 1.1.0+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -26,8 +26,6 @@
  *    X       : X.com/@FireSmasher
  *    YouTube : YouTube.com/@FireSmasher
  * ----------------------------------------------------------------------------
- *
- *  Private | Personal Use
  * ============================================================================
  */
 
@@ -75,6 +73,10 @@ public final class OptimizationTabCompleter implements TabCompleter {
             String permission = OptimizationCommand.permissionFor(this.plugin, value);
             return permission.isEmpty() || sender.hasPermission("fireoptimizer.admin") || sender.hasPermission(permission);
          }).toList();
+      }
+
+      if (args.length == 2 && args[0].equalsIgnoreCase("web")) {
+         return filter(List.of("grant", "revoke", "list", "logout"), args[1]);
       }
 
       if (args.length == 2 && args[0].equalsIgnoreCase("warnings")) {

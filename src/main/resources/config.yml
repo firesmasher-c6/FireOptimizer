@@ -1,6 +1,8 @@
 # FireOptimizer by firesmasher. Based on KZOptimizer by KAIZEN.
 
 general:
+  # Language file from plugins/FireOptimizer/lang (without .yml). Missing entries fall back to en_us.
+  language: en_us
   # Print the "enabled" line in the console on startup.
   startup-summary: true
   legacy-config-migrated: true

@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.0.0+1.1.3
+ *  Full version  : 1.1.0+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -26,8 +26,6 @@
  *    X       : X.com/@FireSmasher
  *    YouTube : YouTube.com/@FireSmasher
  * ----------------------------------------------------------------------------
- *
- *  Private | Personal Use
  * ============================================================================
  */
 
@@ -108,7 +106,7 @@ public final class RedstoneDialog {
       return this.kit.form(this.kit.text("gui.redstone.title"), lines, inputs, save, back);
    }
 
-   private void save(List<String> names, Map<String, Object> values) {
+   public void save(List<String> names, Map<String, Object> values) {
       RedstoneManager redstone = this.kit.plugin().getRedstoneManager();
       boolean global = values.get(GLOBAL) instanceof Boolean value ? value : redstone.enabled();
       Map<String, Boolean> wanted = new LinkedHashMap<>();

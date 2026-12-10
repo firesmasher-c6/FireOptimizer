@@ -3,9 +3,27 @@
 All notable changes to FireOptimizer are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Versions use the scheme `1.0.0+<KZOptimizer version it descends from>`.
+Versions use the scheme `<FireOptimizer version>+<KZOptimizer version it descends from>`.
 
 ## [Unreleased]
+
+### Added
+- **Live web map** (`/fo web`): a browser dashboard with a top-down map of every generated chunk, lag machines and players marked on it, and Overview, Machines, Worlds and Redstone pages. The map never generates terrain and renders a few chunks at a time (`web.chunks-per-pass` in `plugin.yml`).
+- Web access is granted from the console with `/fo web grant <player> <viewer|administrator>` and removed with `/fo web revoke <player>`. `/fo web list` shows who has access and `/fo web logout [player]` ends sessions.
+- Browsers are approved in game: the page shows a code, and a granted player who is online types it into a dialog. Logins last `web.session-minutes` (60) and a changed role always needs a fresh login.
+- Administrators can freeze, unfreeze, freeze all, optimize, clean up items, switch redstone, edit settings, reset warnings, teleport and reload from the web page, through the same managers as the in-game dialogs.
+- Permissions `fireoptimizer.case` and `fireoptimizer.web`.
+- Lag case pages: a tick heat line you can drag across, per-second TPS, MSPT, memory and CPU, lag machines, busy chunks, worlds, server details and plugins, with a JSON download. Cases are deleted after 30 days, or sooner by whoever uploaded them.
+
+### Changed
+- README documents lag cases, the web map, the new commands and permissions.
+
+## [1.1.0+1.1.3] - 2026-12-10
+
+### Added
+- `/fo case [seconds] [note]` records every tick for 5 to 300 seconds, plus TPS, MSPT, memory and CPU each second, then uploads it with the lag machines, busiest blocks and chunks, worlds and plugins, and replies with a link to read it in the browser. Uploads go to flnodes.go.altare.global, set under `cases:` in the jar's plugin.yml so servers can't change it; permission `fireoptimizer.case`.
+- `/fo` as a short alias for `/fireoptimizer` (next to `/fopt`).
+- `LICENSE-KZOPTIMIZER`: the BSD 3-Clause notice of the upstream [kz-plugins](https://github.com/kzplugins55/kz-plugins) project this plugin is forked from.
 
 ## [1.0.0+1.1.3] - 2026-12-09
 
@@ -39,5 +57,6 @@ First public release of FireOptimizer, a rewrite of KZOptimizer by KAIZEN into i
 - Frozen machines survive `/fireoptimizer reload`.
 - Hopper protection was configured but never applied; it is now enforced.
 
-[Unreleased]: https://github.com/firesmasher-c6/FireOptimizer/compare/v1.0.0+1.1.3...HEAD
+[Unreleased]: https://github.com/firesmasher-c6/FireOptimizer/compare/v1.1.0+1.1.3...HEAD
+[1.1.0+1.1.3]: https://github.com/firesmasher-c6/FireOptimizer/compare/v1.0.0+1.1.3...v1.1.0+1.1.3
 [1.0.0+1.1.3]: https://github.com/firesmasher-c6/FireOptimizer/releases/tag/v1.0.0+1.1.3

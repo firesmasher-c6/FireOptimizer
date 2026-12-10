@@ -383,6 +383,7 @@ help:
     protection: "Show or change TPS protection."
     topchunks: "List the busiest chunks by entities."
     bar: "Toggle the live TPS/MSPT/RAM boss bar."
+    case: "Record a lag case and get a link: /fo case [seconds] [note]."
     warnings: "Manage warning records."
 
 commands:

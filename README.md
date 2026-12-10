@@ -73,6 +73,10 @@ The main command is `/fireoptimizer`, alias `/fopt`.
 | `/fopt bar` | Toggle the TPS / MSPT / RAM boss bar |
 | `/fopt diagnose`, `/fopt profiler`, `/fopt history` | Diagnostics and removal history |
 | `/fopt warnings` | Manage warning records |
+| `/fo case [seconds] [note]` | Record a lag case and get a link to read it |
+| `/fo web` | Get the link to the live web map |
+| `/fo web grant <player> <viewer\|administrator>`, `/fo web revoke <player>` | Console only: give or remove web access |
+| `/fo web list`, `/fo web logout [player]` | Console only: list access, or log browsers out |
 | `/fopt reload` | Reload `config.yml`, `messages.yml` and `discord.yml` |
 
 ## Permissions
@@ -88,6 +92,8 @@ All default to op.
 | `fireoptimizer.protection` | TPS protection |
 | `fireoptimizer.warnings` | Warning records |
 | `fireoptimizer.alerts` | Receive lag machine alerts |
+| `fireoptimizer.case` | Record and upload lag cases with `/fo case` |
+| `fireoptimizer.web` | Get the live web map link with `/fo web` |
 | `fireoptimizer.teleport` | Teleport to machines from the menu |
 | `fireoptimizer.bypass` | Bypass redstone and removal protection near this player (default: nobody) |
 
@@ -125,9 +131,62 @@ Chunk-based cleaners (Smart Clear, Armor Stand Guard, Entity Minimizer, Arrow Cl
 
 **Does it punish players?** By default it only alerts staff.
 
+## Lag cases
+
+`/fo case [seconds] [note]` records the server for a while (30 seconds by default, 5 to 300) and uploads a case. You get a clickable link to the case page, which is also printed in the console.
+
+A case holds:
+- the time of every tick, drawn as a heat line you can drag across to read one stretch;
+- TPS, MSPT, memory and CPU for every second;
+- the lag machines and busy chunks FireOptimizer caught, with coordinates;
+- the worlds (chunks, players, mobs, items, villagers, projectiles), server details and every plugin with its version.
+
+Anyone with the link can read the case. Cases are deleted 30 days after they are recorded, or sooner by whoever uploaded them. The raw data is available as JSON from the case page.
+
+Cases go to https://flnodes.go.altare.global/fireoptimizer. That address is set in the jar's `plugin.yml`, not `config.yml`, so it can't be changed on the server. Needs the `fireoptimizer.case` permission.
+
+```yaml
+# plugin.yml
+cases:
+  enabled: true
+  default-seconds: 30   # 5-300
+```
+
+## Live web map
+
+`/fo web` gives you a link to a live dashboard in your browser: a top-down map of your worlds with lag machines and players marked on it, plus the Overview, Machines, Worlds and Redstone pages from the in-game menu.
+
+The link alone grants nothing. Access works like this:
+
+1. From the **console**, grant a player a role: `/fo web grant <player> <viewer|administrator>`.
+2. That player must be online, runs `/fo web`, and opens the link.
+3. The browser shows a code. The player types it into the in-game dialog to approve that browser.
+4. The login lasts 60 minutes. Changing or removing someone's role logs them out.
+
+| Role | Can do |
+|---|---|
+| `viewer` | Watch the map, machines, worlds and performance |
+| `administrator` | Everything a viewer can, plus freeze or unfreeze machines, optimize, clean up items, switch redstone, change settings, reset warnings, teleport and reload |
+
+Admin actions use the same managers as the in-game dialogs, so they behave the same way. Use `/fo web list` to see who has access and `/fo web logout [player]` to end sessions.
+
+The map only draws chunks that are already generated. It never generates terrain, and it renders a few chunks at a time so the server is not slowed down. The page address is set in `plugin.yml`, like the case upload address.
+
+```yaml
+# plugin.yml
+web:
+  enabled: true
+  session-minutes: 60    # how long one approved login lasts
+  chunks-per-pass: 4     # map render speed (a pass runs every 2 ticks)
+```
+
+Needs the `fireoptimizer.web` permission.
+
 ## License
 
 GPLv3.
+
+FireOptimizer is forked from [kz-plugins](https://github.com/kzplugins55/kz-plugins), which is licensed under the BSD 3-Clause License. Its copyright notice and license are kept in [`LICENSE-KZOPTIMIZER`](LICENSE-KZOPTIMIZER).
 
 ## Credits
 

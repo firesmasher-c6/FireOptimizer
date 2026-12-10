@@ -1,4 +1,4 @@
-# FireOptimizer 1.0.0+1.1.3
+# FireOptimizer 1.1.0+1.1.3
 
 The first public release of **FireOptimizer**: find lag machines, freeze them, and keep your server running at 20 TPS.
 
@@ -9,6 +9,18 @@ The first public release of **FireOptimizer**: find lag machines, freeze them, a
 - **Entity control**: mob limiter, entity minimizer, per-chunk Smart Clear, TNT compression and a gravity optimizer.
 - **Discord alerts** with webhooks, bots and custom embeds.
 - Live **TPS / MSPT / RAM boss bar** and top chunks.
+- **Lag cases** (`/fo case`): record every tick for up to 5 minutes and get a link to read it in your browser, with a heat line, lag machines, busy chunks, worlds and plugins.
+- **Live web map** (`/fo web`): a browser dashboard with a map of your worlds, machines and players, and admin controls for freezing, optimizing and settings. Access is granted from the console and approved in game with a code.
+
+## Lag cases
+Run `/fo case [seconds] [note]` while the lag is happening. The server records every tick plus TPS, MSPT, memory and CPU each second, uploads the case, and gives you a link. Anyone with the link can read it. Cases are deleted after 30 days, or sooner by whoever uploaded them. Needs `fireoptimizer.case`.
+
+## Live web map
+1. In the console: `/fo web grant <player> <viewer|administrator>`.
+2. The player runs `/fo web` while online and opens the link.
+3. They type the code the browser shows into the in-game dialog.
+
+Viewers can watch the map, machines, worlds and performance. Administrators can also freeze, optimize, clean up, switch redstone, change settings and teleport. Logins last 60 minutes. The map only draws chunks that already exist and never generates terrain. Needs `fireoptimizer.web`.
 
 ## Compatibility
 - **Paper** 1.21.6 - 26.3
@@ -16,7 +28,7 @@ The first public release of **FireOptimizer**: find lag machines, freeze them, a
 - **Java** 21 (1.21.x) or Java 25 (26.x)
 
 ## Installation
-1. Download `FireOptimizer-1.0.0+1.1.3.jar` below.
+1. Download `FireOptimizer-1.1.0+1.1.3.jar` below.
 2. Put it in your `plugins/` folder and start the server (the Discord library downloads itself on first start).
 3. Run `/fireoptimizer gui`.
 

@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.0.0+1.1.3
+ *  Full version  : 1.1.0+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -26,8 +26,6 @@
  *    X       : X.com/@FireSmasher
  *    YouTube : YouTube.com/@FireSmasher
  * ----------------------------------------------------------------------------
- *
- *  Private | Personal Use
  * ============================================================================
  */
 
@@ -91,12 +89,17 @@ public final class OptimizationCommand implements CommandExecutor {
       "protection",
       "topchunks",
       "bar",
-      "warnings"
+      "case",
+      "web",
+      "warnings",
+      "version"
    );
    private final FireOptimizer plugin;
+   private final VersionCommand version;
 
    public OptimizationCommand(FireOptimizer plugin) {
       this.plugin = plugin;
+      this.version = new VersionCommand(plugin);
    }
 
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -199,8 +202,18 @@ public final class OptimizationCommand implements CommandExecutor {
                case "topchunks":
                   this.plugin.getFeatures().topChunks(sender, args);
                   break;
+               case "case":
+                  this.plugin.getCaseRecorder().command(sender, args);
+                  break;
+               case "web":
+                  this.plugin.getWebSessions().command(sender, args);
+                  break;
                case "bar":
                   this.plugin.getFeatures().toggleBar(sender);
+                  break;
+               case "version":
+               case "ver":
+                  this.version.run(sender);
                   break;
                default:
                   this.sendLocalized(sender, "error.unknown-command", Map.of("label", label));
@@ -238,6 +251,8 @@ public final class OptimizationCommand implements CommandExecutor {
          case "profile" -> "fireoptimizer.optimize";
          case "protection" -> "fireoptimizer.protection";
          case "warnings" -> "fireoptimizer.warnings";
+         case "web" -> "fireoptimizer.web";
+         case "case" -> "fireoptimizer.case";
          default -> "fireoptimizer.admin";
       };
    }

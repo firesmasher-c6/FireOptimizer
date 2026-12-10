@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.0.0+1.1.3
+ *  Full version  : 1.1.0+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -26,8 +26,6 @@
  *    X       : X.com/@FireSmasher
  *    YouTube : YouTube.com/@FireSmasher
  * ----------------------------------------------------------------------------
- *
- *  Private | Personal Use
  * ============================================================================
  */
 
@@ -143,7 +141,7 @@ public final class SettingsDialogs {
    }
 
    /** Writes every changed value, runs the live hooks, saves once and returns how many settings changed. */
-   private int apply(List<Field> fields, Map<String, Object> values) {
+   public int apply(List<Field> fields, Map<String, Object> values) {
       FileConfiguration config = this.kit.config();
       int changed = 0;
 
