@@ -9,7 +9,7 @@ Most things are handled from an in-game menu, so you rarely need to edit config 
 | | |
 |---|---|
 | Software | Paper and Folia (one jar for both) |
-| Paper | 1.21.6 - 26.3 |
+| Paper | 1.21.11 - 26.3 |
 | Folia | 1.21.11 - 26.3 |
 | Java | 21 for 1.21.x, 25 for 26.x |
 
@@ -77,7 +77,7 @@ The main command is `/fireoptimizer`, alias `/fopt`.
 | `/fo web` | Get the link to the live web map |
 | `/fo web grant <player> <viewer\|administrator>`, `/fo web revoke <player>` | Console only: give or remove web access |
 | `/fo web list`, `/fo web logout [player]` | Console only: list access, or log browsers out |
-| `/fopt reload` | Reload `config.yml`, `messages.yml` and `discord.yml` |
+| `/fopt reload` | Reload `config.yml`, the language file and `discord.yml` |
 
 ## Permissions
 
@@ -104,7 +104,7 @@ Files in `plugins/FireOptimizer/`:
 | File | Contents |
 |---|---|
 | `config.yml` | All settings |
-| `messages.yml` | All player and staff text, including the Discord embed text |
+| `lang/<code>.yml` | All player and staff text, including the Discord embed text (`en_us`, `fr_fr`, `es_es`, `de_de`, `pt_br`; pick one with `language:` in `config.yml`) |
 | `discord.yml` | Discord webhooks, bots, embeds, mentions, filters |
 | `logs/latest.log` | Plugin log, older logs archived as `.log.gz` |
 | `data/` | Runtime data such as frozen machines |
@@ -121,7 +121,7 @@ Message text accepts these placeholders: `{player} {world} {x} {y} {z} {location
 
 ## Folia
 
-Chunk-based cleaners (Smart Clear, Armor Stand Guard, Entity Minimizer, Arrow Cleanup, item cleanup, villager lobotomizer) run per region. Mob AI culling, dynamic simulation distance, safe chunk unloading and the per-type entity breakdown in world samples are not available on Folia. Folia has no global TPS, so the plugin reports 20 TPS there.
+Chunk-based cleaners (Smart Clear, Armor Stand Guard, Entity Minimizer, Arrow Cleanup, item cleanup, villager lobotomizer) run per region. Mob AI culling, dynamic simulation distance, safe chunk unloading and the per-type entity breakdown in world samples are not available on Folia. Folia has no global TPS, so the plugin estimates the slowest player region's TPS/MSPT from how late a 1-tick task runs in it.
 
 ## FAQ
 
@@ -143,7 +143,7 @@ A case holds:
 
 Anyone with the link can read the case. Cases are deleted 30 days after they are recorded, or sooner by whoever uploaded them. The raw data is available as JSON from the case page.
 
-Cases go to https://flnodes.go.altare.global/fireoptimizer. That address is set in the jar's `plugin.yml`, not `config.yml`, so it can't be changed on the server. Needs the `fireoptimizer.case` permission.
+Cases go to https://fireoptimizer.srein.xyz. That address is set in the jar's `plugin.yml`, not `config.yml`, so it can't be changed on the server. Needs the `fireoptimizer.case` permission.
 
 ```yaml
 # plugin.yml
@@ -190,8 +190,12 @@ FireOptimizer is forked from [kz-plugins](https://github.com/kzplugins55/kz-plug
 
 ## Credits
 
-Made by firesmasher. Originally based on KZOptimizer by KAIZEN, now its own codebase.
+Author: firesmasher ([firesmasher-c6](https://github.com/firesmasher-c6)). Originally based on KZOptimizer by KAIZEN, now its own codebase.
 
+Built with AI assistance: much of the code was written together with [Claude](https://claude.ai) (Anthropic). firesmasher directs the project, reviews, tests and maintains it.
+
+- Website: https://fireoptimizer.srein.xyz
+- Modrinth: https://modrinth.com/plugin/fireoptimizer
 - GitHub: https://github.com/firesmasher-c6
 - X: https://x.com/FireSmasher
 - YouTube: https://youtube.com/@FireSmasher

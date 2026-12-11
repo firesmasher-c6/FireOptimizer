@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -92,7 +92,7 @@ final class ArmorStandGuard implements Listener {
    private final Map<String, Long> alerted = new java.util.concurrent.ConcurrentHashMap<>();
    private int idleTicks;
    private int intervalTicks;
-   private int removedThisRun;
+   private volatile int removedThisRun;
 
    ArmorStandGuard(FireOptimizer plugin) {
       this.plugin = plugin;
@@ -151,7 +151,7 @@ final class ArmorStandGuard implements Listener {
          this.removedThisRun = 0;
          for (World world : Bukkit.getWorlds()) {
             if (!world.getPlayers().isEmpty() && !this.disabledWorlds.contains(world.getName())) {
-               for (Chunk chunk : world.getLoadedChunks()) {
+               for (Chunk chunk : Sched.loadedChunks(world)) {
                   this.queue.add(chunk);
                }
             }

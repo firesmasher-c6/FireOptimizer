@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -74,11 +74,11 @@ public final class BlockActivityDetector {
       this.plugin = plugin;
    }
 
-   public BlockActivityDetector.ActivitySnapshot record(String type, Location location) {
+   public synchronized BlockActivityDetector.ActivitySnapshot record(String type, Location location) {
       return this.record(type, location, 1);
    }
 
-   public BlockActivityDetector.ActivitySnapshot record(String type, Location location, int amount) {
+   public synchronized BlockActivityDetector.ActivitySnapshot record(String type, Location location, int amount) {
       if (location != null && location.getWorld() != null && type != null) {
          String normalizedType = type.toLowerCase(Locale.ROOT);
          long now = System.currentTimeMillis();
@@ -125,11 +125,11 @@ public final class BlockActivityDetector {
    }
 
    /** True while at least one counter may be at or over its threshold; false means a full scan would find nothing. */
-   public boolean maybeHot(long now) {
+   public synchronized boolean maybeHot(long now) {
       return now - this.lastHotAt <= this.cachedWindow + 250L;
    }
 
-   public boolean enabled() {
+   public synchronized boolean enabled() {
       this.refreshCache(System.currentTimeMillis());
       return this.cachedEnabled;
    }
@@ -148,7 +148,7 @@ public final class BlockActivityDetector {
       this.thresholdCache.clear();
    }
 
-   public List<BlockActivityDetector.ActivitySnapshot> hotActivity() {
+   public synchronized List<BlockActivityDetector.ActivitySnapshot> hotActivity() {
       long now = System.currentTimeMillis();
       long window = this.cachedWindow;
       ArrayList<BlockActivityDetector.ActivitySnapshot> result = new ArrayList<>();
@@ -174,7 +174,7 @@ public final class BlockActivityDetector {
       return List.copyOf(result);
    }
 
-   public List<BlockActivityDetector.ActivitySnapshot> recentActivity() {
+   public synchronized List<BlockActivityDetector.ActivitySnapshot> recentActivity() {
       long now = System.currentTimeMillis();
       long window = this.cachedWindow;
       ArrayList<BlockActivityDetector.ActivitySnapshot> result = new ArrayList<>();
@@ -208,7 +208,7 @@ public final class BlockActivityDetector {
       return (double)activity.count() / Math.max(1, activity.threshold());
    }
 
-   public int cleanupExpired() {
+   public synchronized int cleanupExpired() {
       int before = this.activity.size();
       long expiry = this.windowMillis() * 3L;
       long now = System.currentTimeMillis();

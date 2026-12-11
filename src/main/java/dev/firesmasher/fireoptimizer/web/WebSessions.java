@@ -54,7 +54,7 @@ public final class WebSessions {
    private static final SecureRandom RANDOM = new SecureRandom();
    private static final Gson GSON = new Gson();
    private final FireOptimizer plugin;
-   private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+   private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.ALWAYS).build();
    private final Map<UUID, Long> prompted = new ConcurrentHashMap<>();
    private final JsonArray results = new JsonArray();
    private Data data;

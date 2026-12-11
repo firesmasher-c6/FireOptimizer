@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -69,7 +69,7 @@ final class VersionCommand {
       String running = this.plugin.getPluginMeta().getVersion();
       String minecraft = Bukkit.getMinecraftVersion();
       String platform = Sched.FOLIA ? "Folia" : Bukkit.getName();
-      int minPatch = Sched.FOLIA ? 11 : 6;
+      int minPatch = 11;
       this.send(sender, "version.title", "version", running);
       this.send(sender, "version.server", "platform", platform, "minecraft", minecraft, "java", System.getProperty("java.version"));
       this.send(sender, supported(minecraft, minPatch) ? "version.compat-ok" : "version.compat-no", "minecraft", minecraft, "min", "1.21." + minPatch);

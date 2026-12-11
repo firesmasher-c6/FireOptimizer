@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -53,6 +53,10 @@ public final class BlockActivityListener implements Listener {
    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
    public void onPhysics(BlockPhysicsEvent event) {
       org.bukkit.block.Block block = event.getBlock();
+      if (this.plugin.getFreezeManager().isFrozen(block)) {
+         return;
+      }
+
       Location location = block.getLocation();
       this.plugin.getLagDetectionManager().recordBlockActivity(location);
       if (block.getType() == Material.OBSERVER) {

@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -54,7 +54,7 @@ public final class EntityDetector {
       this.plugin = plugin;
    }
 
-   public void recordItemSpawn(Location location) {
+   public synchronized void recordItemSpawn(Location location) {
       if (location != null && location.getWorld() != null) {
          long now = System.currentTimeMillis();
          String key = ChunkUtils.key(location.getWorld(), location.getBlockX() >> 4, location.getBlockZ() >> 4);
@@ -78,7 +78,7 @@ public final class EntityDetector {
       }
    }
 
-   public Map<String, Integer> hotItemChunks() {
+   public synchronized Map<String, Integer> hotItemChunks() {
       long now = System.currentTimeMillis();
       this.prune(now);
       int limit = Math.max(1, this.plugin.getConfiguration("lag-detection.yml").getInt("items.max-spawns-per-window", 80));
@@ -91,21 +91,21 @@ public final class EntityDetector {
       return Map.copyOf(result);
    }
 
-   public int cleanupExpired() {
+   public synchronized int cleanupExpired() {
       int before = this.itemSpawns.size();
       this.lastPrune = 0L;
       this.prune(System.currentTimeMillis());
       return before - this.itemSpawns.size();
    }
 
-   public Map<String, Integer> excessiveMobWorlds(Map<String, PerformanceData.WorldPerformance> worlds, int limit) {
+   public synchronized Map<String, Integer> excessiveMobWorlds(Map<String, PerformanceData.WorldPerformance> worlds, int limit) {
       return worlds.entrySet()
          .stream()
          .filter(entry -> entry.getValue().mobs() >= limit)
          .collect(Collectors.toUnmodifiableMap(Entry::getKey, entry -> entry.getValue().mobs()));
    }
 
-   public Map<String, Integer> excessiveItemWorlds(Map<String, PerformanceData.WorldPerformance> worlds, int limit) {
+   public synchronized Map<String, Integer> excessiveItemWorlds(Map<String, PerformanceData.WorldPerformance> worlds, int limit) {
       return worlds.entrySet()
          .stream()
          .filter(entry -> entry.getValue().items() >= limit)

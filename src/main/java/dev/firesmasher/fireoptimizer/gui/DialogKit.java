@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -81,7 +81,7 @@ public final class DialogKit {
       return this.plugin.getMessageManager().component(path, placeholders(keyValues));
    }
 
-   /** Like {@link #text} but returns {@code fallback} instead of failing when messages.yml has no such entry. */
+   /** Like {@link #text} but returns {@code fallback} instead of failing when the lang file has no such entry. */
    public Component textOr(String path, String fallback, Object... keyValues) {
       try {
          return this.text(path, keyValues);

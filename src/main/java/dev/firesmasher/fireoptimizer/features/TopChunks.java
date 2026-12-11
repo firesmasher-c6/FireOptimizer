@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -70,16 +70,28 @@ final class TopChunks {
             }
         }
 
-        List<Entry> all = new ArrayList<>();
+        final int shown = count;
+        java.util.Queue<Entry> found = new java.util.concurrent.ConcurrentLinkedQueue<>();
         for (World world : plugin.getServer().getWorlds()) {
-            for (Chunk chunk : world.getLoadedChunks()) {
+            dev.firesmasher.fireoptimizer.util.Sched.forEachLoadedChunk(plugin, world, chunk -> {
                 int entities = chunk.getEntities().length;
                 int blockEntities = chunk.getTileEntities(false).length;
                 if (entities + blockEntities > 0) {
-                    all.add(new Entry(world, chunk.getX(), chunk.getZ(), entities, blockEntities));
+                    found.add(new Entry(world, chunk.getX(), chunk.getZ(), entities, blockEntities));
                 }
-            }
+            });
         }
+
+        if (dev.firesmasher.fireoptimizer.util.Sched.FOLIA) {
+            // Chunks are read on their own region threads; give them a moment, then report.
+            dev.firesmasher.fireoptimizer.util.Sched.later(plugin, () -> this.report(sender, found, shown), 20L);
+        } else {
+            this.report(sender, found, shown);
+        }
+    }
+
+    private void report(CommandSender sender, java.util.Collection<Entry> found, int count) {
+        List<Entry> all = new ArrayList<>(found);
         all.sort(Comparator.comparingInt(Entry::score).reversed());
 
         sender.sendMessage(plugin.getMessageManager().prefixedComponent("topchunks.title", Map.of()));

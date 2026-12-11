@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -56,7 +56,7 @@ import org.bukkit.entity.Player;
  * <p>
  * The main dialog is a status board with one button per area. Each area opens its own dialog: machine intervention,
  * redstone switches, performance, worlds, warnings, and a Settings hub whose pages edit config.yml directly. Layout and
- * permissions come from the "gui" section of config.yml, all text from messages.yml.
+ * permissions come from the "gui" section of config.yml, all text from the lang file.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class GUIManager {

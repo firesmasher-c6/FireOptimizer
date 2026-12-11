@@ -5,18 +5,18 @@ api-version: '1.21.11'
 folia-supported: true
 authors:
   - firesmasher
-description: Server optimizer by firesmasher (Paper 1.21.6 - 26.x, Folia 1.21.11 - 26.x). Originally based on KZOptimizer by KAIZEN.
+description: Server optimizer by firesmasher (Paper 1.21.11 - 26.x, Folia 1.21.11 - 26.x). Originally based on KZOptimizer by KAIZEN.
 libraries:
   - net.dv8tion:JDA:5.6.1
 # Lag case uploads (/fo case). Kept here, inside the jar, so servers can't change where cases go.
 cases:
   enabled: true
-  upload-url: "https://flnodes.go.altare.global/fireoptimizer/api/v1/cases"
+  upload-url: "https://fireoptimizer.srein.xyz/api/v1/cases"
   default-seconds: 30            # 5-300
 # Live web map (/fo web viewer|admin).
 web:
   enabled: true
-  url: "https://flnodes.go.altare.global/fireoptimizer"
+  url: "https://fireoptimizer.srein.xyz"
   session-minutes: 60            # how long one approved login lasts
   chunks-per-pass: 4             # map render speed (a pass runs every 2 ticks)
 commands:

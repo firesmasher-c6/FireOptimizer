@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -44,8 +44,8 @@ import dev.firesmasher.fireoptimizer.util.Sched;
 public final class ChunkOptimizer {
    private static final Set<String> EVENT_MITIGATION_TYPES = Set.of("redstone-clock", "hopper-clock", "piston-activity");
    private final FireOptimizer plugin;
-   private final Map<String, Long> mitigatedChunks = new HashMap<>();
-   private final Map<String, Sched.Handle> rechecks = new HashMap<>();
+   private final Map<String, Long> mitigatedChunks = new java.util.concurrent.ConcurrentHashMap<>();
+   private final Map<String, Sched.Handle> rechecks = new java.util.concurrent.ConcurrentHashMap<>();
 
    public ChunkOptimizer(FireOptimizer plugin) {
       this.plugin = plugin;
@@ -95,8 +95,18 @@ public final class ChunkOptimizer {
    public boolean isMitigated(Location location) {
       if (location != null && location.getWorld() != null) {
          long now = System.currentTimeMillis();
-         this.mitigatedChunks.entrySet().removeIf(entry -> entry.getValue() <= now);
-         return this.mitigatedChunks.containsKey(key(location.getWorld().getName(), location.getBlockX() >> 4, location.getBlockZ() >> 4));
+         String k = key(location.getWorld().getName(), location.getBlockX() >> 4, location.getBlockZ() >> 4);
+         Long until = this.mitigatedChunks.get(k);
+         if (until == null) {
+            return false;
+         }
+
+         if (until <= now) {
+            this.mitigatedChunks.remove(k, until);
+            return false;
+         }
+
+         return true;
       } else {
          return false;
       }

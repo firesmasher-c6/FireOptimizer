@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -54,7 +54,7 @@ public final class RedstoneDetector {
       this.plugin = plugin;
    }
 
-   public void record(Block block) {
+   public synchronized void record(Block block) {
       Location location = block.getLocation();
       String key = ChunkUtils.key(block.getWorld(), location.getBlockX() >> 4, location.getBlockZ() >> 4);
       this.prune();
@@ -70,7 +70,7 @@ public final class RedstoneDetector {
       counter.count++;
    }
 
-   public boolean isHot(Location location) {
+   public synchronized boolean isHot(Location location) {
       if (location != null && location.getWorld() != null) {
          String key = ChunkUtils.key(location.getWorld(), location.getBlockX() >> 4, location.getBlockZ() >> 4);
          RedstoneDetector.Counter counter = this.updates.get(key);
@@ -85,7 +85,7 @@ public final class RedstoneDetector {
       }
    }
 
-   public Map<String, Integer> hotChunks() {
+   public synchronized Map<String, Integer> hotChunks() {
       Map<String, Integer> result = new HashMap<>();
       this.refresh();
       int limit = this.cachedLimit;
@@ -100,7 +100,7 @@ public final class RedstoneDetector {
       return Map.copyOf(result);
    }
 
-   public int cleanupExpired() {
+   public synchronized int cleanupExpired() {
       int before = this.updates.size();
       this.lastPrune = 0L;
       this.prune();

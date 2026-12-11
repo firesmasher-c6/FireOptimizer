@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -36,7 +36,7 @@ import java.util.List;
 
 /**
  * One editable setting: where it lives in config.yml, what kind of input edits it and, for sliders, its range.
- * {@code id} names the label in messages.yml ({@code gui.settings.fields.<category>.<id>}).
+ * {@code id} names the label in lang/en_us.yml ({@code gui.settings.fields.<category>.<id>}).
  */
 @SuppressWarnings("UnstableApiUsage")
 public record Field(String id, String path, Kind kind, double min, double max, double step, List<String> options) {

@@ -13,6 +13,18 @@ import org.bukkit.scheduler.BukkitTask;
 public final class Sched {
    public static final boolean FOLIA = detectFolia();
 
+   /** Paper's Dialog API (1.21.6+). Older servers run without the dialog GUI and the web login. */
+   public static final boolean DIALOGS = classExists("io.papermc.paper.dialog.Dialog");
+
+   private static boolean classExists(String name) {
+      try {
+         Class.forName(name, false, Sched.class.getClassLoader());
+         return true;
+      } catch (Throwable t) {
+         return false;
+      }
+   }
+
    private Sched() {
    }
 
@@ -169,6 +181,11 @@ public final class Sched {
       }
    }
 
+   /** Loaded chunks of a world; empty (instead of throwing) when the platform refuses the call from this thread. */
+   public static Chunk[] loadedChunks(World w) {
+      return loadedChunksSafe(w);
+   }
+
    private static Chunk[] loadedChunksSafe(World w) {
       try {
          return w.getLoadedChunks();
@@ -182,29 +199,91 @@ public final class Sched {
       return !FOLIA || Bukkit.isOwnedByCurrentRegion(l);
    }
 
+   /** True when the chunk is loaded and the current thread may read its blocks (Folia: must own the chunk's region). */
+   public static boolean readable(World w, int cx, int cz) {
+      if (w == null || !w.isChunkLoaded(cx, cz)) {
+         return false;
+      }
+
+      if (!FOLIA) {
+         return true;
+      }
+
+      try {
+         return Bukkit.isOwnedByCurrentRegion(w, cx, cz);
+      } catch (Throwable t) {
+         return false;
+      }
+   }
+
    public static boolean owns(Entity e) {
       return !FOLIA || Bukkit.isOwnedByCurrentRegion(e);
    }
 
-   /** Server TPS (1m, 5m, 15m); Folia has no global TPS so a healthy value is reported there. */
-   public static double[] tps() {
-      if (!FOLIA) {
-         try {
-            return Bukkit.getTPS();
-         } catch (Throwable ignored) {
-         }
+   private static final java.util.concurrent.atomic.AtomicLong PROBE_MAX = new java.util.concurrent.atomic.AtomicLong();
+   private static volatile double[] foliaTps = new double[]{20.0, 20.0, 20.0};
+   private static volatile double foliaMspt = 0.0;
+   private static Handle probe;
+   private static int probeRound;
+
+   /**
+    * Folia has no global TPS. Every second this schedules a 1-tick task on up to 12 players' regions and records how late
+    * the slowest ran; a region that ticks slower than 50 ms shows up as that delay. Feeds {@link #tps()} and {@link #mspt()}
+    * with the WORST probed region, so TPS-based protections still react on Folia.
+    */
+   public static synchronized void startProbe(Plugin p) {
+      if (!FOLIA || probe != null) {
+         return;
       }
-      return new double[]{20.0, 20.0, 20.0};
+
+      probe = timer(p, () -> {
+         double maxMs = PROBE_MAX.getAndSet(0L) / 1000.0;
+         double instant = maxMs <= 58.0 ? 20.0 : Math.min(20.0, 1000.0 / maxMs);
+         double[] c = foliaTps;
+         foliaTps = new double[]{c[0] + (instant - c[0]) / 60.0, c[1] + (instant - c[1]) / 300.0, c[2] + (instant - c[2]) / 900.0};
+         foliaMspt = maxMs <= 58.0 ? 0.0 : maxMs;
+         java.util.List<org.bukkit.entity.Player> players = new java.util.ArrayList<>(Bukkit.getOnlinePlayers());
+         int n = Math.min(players.size(), 12);
+         for (int i = 0; i < n; i++) {
+            org.bukkit.entity.Player pl = players.get((probeRound * 5 + i) % players.size());
+            long t0 = System.nanoTime();
+            pl.getScheduler().runDelayed(p, t -> PROBE_MAX.accumulateAndGet((System.nanoTime() - t0) / 1000L, Math::max), null, 1L);
+         }
+
+         probeRound++;
+      }, 20L, 20L);
+   }
+
+   public static synchronized void stopProbe() {
+      if (probe != null) {
+         probe.cancel();
+         probe = null;
+      }
+   }
+
+   /** Server TPS (1m, 5m, 15m). Folia: estimated worst-region TPS from {@link #startProbe}. */
+   public static double[] tps() {
+      if (FOLIA) {
+         return foliaTps;
+      }
+
+      try {
+         return Bukkit.getTPS();
+      } catch (Throwable ignored) {
+         return new double[]{20.0, 20.0, 20.0};
+      }
    }
 
    public static double mspt() {
-      if (!FOLIA) {
-         try {
-            return Bukkit.getAverageTickTime();
-         } catch (Throwable ignored) {
-         }
+      if (FOLIA) {
+         return foliaMspt;
       }
-      return 0.0;
+
+      try {
+         return Bukkit.getAverageTickTime();
+      } catch (Throwable ignored) {
+         return 0.0;
+      }
    }
 
    /** Monotonic tick counter usable from any thread (Folia has no single global tick). */

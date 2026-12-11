@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -111,7 +111,7 @@ public final class OptimizationCommand implements CommandExecutor {
       }
 
       if (args.length == 0) {
-         if (sender instanceof Player player) {
+         if (sender instanceof Player player && this.plugin.getGuiManager() != null) {
             this.plugin.getGuiManager().open(player);
          } else {
             this.help(sender, label);
@@ -206,7 +206,11 @@ public final class OptimizationCommand implements CommandExecutor {
                   this.plugin.getCaseRecorder().command(sender, args);
                   break;
                case "web":
-                  this.plugin.getWebSessions().command(sender, args);
+                  if (this.plugin.getWebSessions() == null) {
+                     sender.sendMessage("The web viewer needs Paper/Folia 1.21.6 or newer.");
+                  } else {
+                     this.plugin.getWebSessions().command(sender, args);
+                  }
                   break;
                case "bar":
                   this.plugin.getFeatures().toggleBar(sender);
@@ -278,7 +282,9 @@ public final class OptimizationCommand implements CommandExecutor {
    }
 
    private void gui(CommandSender sender) {
-      if (sender instanceof Player player) {
+      if (this.plugin.getGuiManager() == null) {
+         sender.sendMessage("The dialog menu needs Paper/Folia 1.21.6 or newer; use the text commands (/fo help).");
+      } else if (sender instanceof Player player) {
          this.plugin.getGuiManager().open(player);
       } else {
          this.sendLocalized(sender, "error.player-only", Map.of());
@@ -697,7 +703,21 @@ public final class OptimizationCommand implements CommandExecutor {
    }
 
    private void freezeAll(CommandSender sender) {
-      int[] result = new MachineDialogs(new DialogKit(this.plugin), player -> {}).freezeAllDetected();
+      int[] result = new int[]{0, 0};
+      if (dev.firesmasher.fireoptimizer.util.Sched.DIALOGS) {
+         result = new MachineDialogs(new DialogKit(this.plugin), player -> {}).freezeAllDetected();
+      } else {
+         for (var machine : this.plugin.getLagDetectionManager().recentConfirmed()) {
+            try {
+               this.plugin.getFreezeManager().freeze(machine.location(), machine.analysis().machine(), machine.analysis().machine().type(),
+                  machine.analysis().machine().harmfulBlockCount(), machine.analysis().severity());
+               result[0]++;
+            } catch (IllegalStateException exception) {
+               result[1]++;
+            }
+         }
+      }
+
       this.sendLocalized(sender, "commands.freezeall-complete", Map.of("frozen", result[0], "failed", result[1]));
    }
 

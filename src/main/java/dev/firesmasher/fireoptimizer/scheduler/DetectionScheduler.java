@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -65,7 +65,7 @@ public final class DetectionScheduler {
                      this.plugin.getSettings().getLong("lag-detection.scan-interval-seconds", 1L),
                      this.plugin.getSettings().getLong("lag-detection.window-seconds", 10L)
                   );
-                  this.plugin.getFreezeManager().verifyPending(this.plugin.getLagDetectionManager().activitySnapshots(), quietPeriodSeconds * 1000L);
+                  this.plugin.getFreezeManager().verifyPending(() -> this.plugin.getLagDetectionManager().activitySnapshots(), quietPeriodSeconds * 1000L);
                   this.plugin.getFreezeManager().expire();
                },
                1L,

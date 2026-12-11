@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -77,7 +77,7 @@ import org.bukkit.plugin.Plugin;
 public final class CaseRecorder {
    private static final int MAX_SECONDS = 300;
    private static final AtomicBoolean RUNNING = new AtomicBoolean();
-   private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+   private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.ALWAYS).build();
 
    private final FireOptimizer plugin;
 
@@ -389,13 +389,18 @@ public final class CaseRecorder {
                .POST(HttpRequest.BodyPublishers.ofByteArray(buf.toByteArray()))
                .build();
             HttpResponse<String> res = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
-            JsonObject body = JsonParser.parseString(res.body()).getAsJsonObject();
+            JsonObject body;
+            try {
+               body = JsonParser.parseString(res.body()).getAsJsonObject();
+            } catch (RuntimeException notJson) {
+               throw new IllegalStateException("server answered HTTP " + res.statusCode() + " with a non-JSON reply from " + res.uri());
+            }
             if (res.statusCode() != 201 || !body.has("url")) {
                String why = body.has("error") ? body.get("error").getAsString() : "HTTP " + res.statusCode();
                throw new IllegalStateException(why);
             }
             String link = body.get("url").getAsString();
-            p.getLogger().info("Case uploaded: " + link + " (delete key: " + body.get("deleteKey").getAsString() + ")");
+            p.getLogger().info("Case uploaded: " + link + " (delete key: " + (body.has("deleteKey") ? body.get("deleteKey").getAsString() : "?") + ")");
             this.sender.sendMessage(p.getMessageManager().component("prefix", java.util.Map.of())
                .append(Component.text("Case ready: ", NamedTextColor.YELLOW))
                .append(Component.text(link, NamedTextColor.WHITE).clickEvent(ClickEvent.openUrl(link))));

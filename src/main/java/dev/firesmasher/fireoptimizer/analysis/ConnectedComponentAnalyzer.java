@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -63,7 +63,7 @@ public final class ConnectedComponentAnalyzer {
                for (int z = origin.getBlockZ() - seedRadius; z <= origin.getBlockZ() + seedRadius; z++) {
                   int chunkX = x >> 4;
                   int chunkZ = z >> 4;
-                  if (world.isChunkLoaded(chunkX, chunkZ)) {
+                  if (dev.firesmasher.fireoptimizer.util.Sched.readable(world, chunkX, chunkZ)) {
                      Block block = world.getBlockAt(x, y, z);
                      if (isMachineComponent(block.getType())) {
                         candidates.put(ConnectedComponentAnalyzer.BlockKey.of(block), block);
@@ -107,7 +107,7 @@ public final class ConnectedComponentAnalyzer {
                         && Math.abs(z - origin.getBlockZ()) <= boundedRadius
                         && y >= world.getMinHeight()
                         && y < world.getMaxHeight()
-                        && world.isChunkLoaded(x >> 4, z >> 4)) {
+                        && dev.firesmasher.fireoptimizer.util.Sched.readable(world, x >> 4, z >> 4)) {
                         Block neighbor = world.getBlockAt(x, y, z);
                         if (isMachineComponent(neighbor.getType())) {
                            queue.addLast(neighbor);

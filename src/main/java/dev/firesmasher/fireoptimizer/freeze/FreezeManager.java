@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -49,6 +49,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Supplier;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -58,9 +61,12 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 public final class FreezeManager {
    private final FireOptimizer plugin;
-   private final Map<String, FrozenMachine> machines = new LinkedHashMap<>();
-   private final Map<String, Set<String>> frozenBlocks = new LinkedHashMap<>();
-   private final Map<String, Long> verificationLastActivity = new LinkedHashMap<>();
+   private final Map<String, FrozenMachine> machines = java.util.Collections.synchronizedMap(new LinkedHashMap<>());
+   /** world id -> packed block position -> ids of the machines that own it. Lock-free reads: this sits on the BlockPhysicsEvent hot path. */
+   private final Map<UUID, Map<Long, Set<String>>> frozenBlocks = new ConcurrentHashMap<>();
+   private final Map<String, Long> verificationLastActivity = new ConcurrentHashMap<>();
+   private final AtomicBoolean saveQueued = new AtomicBoolean();
+   private final Object ioLock = new Object();
 
    public FreezeManager(FireOptimizer plugin) {
       this.plugin = plugin;
@@ -158,11 +164,36 @@ public final class FreezeManager {
    }
 
    /** Writes the current frozen machines to frozen.yml (also called on shutdown). */
-   public synchronized void flush() {
-      this.save();
+   public void flush() {
+      this.writeSnapshot();
    }
 
-   private synchronized void save() {
+   /** Queues a write of frozen.yml off the main thread; several requests in a row become one write. */
+   private void save() {
+      if (!this.persistent()) {
+         return;
+      }
+
+      if (!this.plugin.isEnabled() || !this.saveQueued.compareAndSet(false, true)) {
+         if (!this.plugin.isEnabled()) {
+            this.writeSnapshot();
+         }
+
+         return;
+      }
+
+      try {
+         dev.firesmasher.fireoptimizer.util.Sched.async(this.plugin, () -> {
+            this.saveQueued.set(false);
+            this.writeSnapshot();
+         });
+      } catch (RuntimeException exception) {
+         this.saveQueued.set(false);
+         this.writeSnapshot();
+      }
+   }
+
+   private void writeSnapshot() {
       if (!this.persistent()) {
          return;
       }
@@ -185,17 +216,19 @@ public final class FreezeManager {
          yaml.set(base + "components", machine.components().stream().map(c -> c.x() + "," + c.y() + "," + c.z()).toList());
       }
 
-      try {
-         File target = this.file();
-         File temp = new File(target.getParentFile(), "frozen.yml.tmp");
-         yaml.save(temp);
+      synchronized (this.ioLock) {
          try {
-            Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-         } catch (IOException atomicFailure) {
-            Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            File target = this.file();
+            File temp = new File(target.getParentFile(), "frozen.yml.tmp");
+            yaml.save(temp);
+            try {
+               Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (IOException atomicFailure) {
+               Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
+         } catch (IOException exception) {
+            this.plugin.getLogger().warning("Could not write frozen.yml: " + exception.getMessage());
          }
-      } catch (IOException exception) {
-         this.plugin.getLogger().warning("Could not write frozen.yml: " + exception.getMessage());
       }
    }
 
@@ -266,7 +299,9 @@ public final class FreezeManager {
             throw new IllegalStateException("A machine component is in another or unloaded world chunk.");
          }
 
-         if (!ConnectedComponentAnalyzer.isMachineComponent(block.getType())) {
+         // On Folia a component outside the calling thread's region cannot be re-read; trust the analysis there.
+         if (dev.firesmasher.fireoptimizer.util.Sched.readable(world, block.getX() >> 4, block.getZ() >> 4)
+            && !ConnectedComponentAnalyzer.isMachineComponent(block.getType())) {
             throw new IllegalStateException("A machine component changed before it could be frozen.");
          }
 
@@ -309,7 +344,7 @@ public final class FreezeManager {
                throw new IllegalStateException("Not all machine components could be protected from activation.");
             } else {
                this.save();
-               return new FreezeManager.FreezeResult(machine, previous == null);
+               return new FreezeManager.FreezeResult(machine, true);
             }
          }
       }
@@ -349,19 +384,47 @@ public final class FreezeManager {
          && this.isFrozen(location.getWorld(), location.getBlockX(), location.getBlockY(), location.getBlockZ());
    }
 
+   public boolean isFrozen(Block block) {
+      return block != null && this.isFrozen(block.getWorld(), block.getX(), block.getY(), block.getZ());
+   }
+
+   /** Cheap check for listeners: false means nothing is frozen anywhere, so there is nothing to look up. */
+   public boolean hasFrozen() {
+      return !this.frozenBlocks.isEmpty();
+   }
+
    public boolean shouldCancelPiston(Block piston, List<Block> movedBlocks) {
-      return this.isFrozen(piston.getLocation()) ? true : movedBlocks.stream().anyMatch(block -> this.isFrozen(block.getLocation()));
+      if (this.frozenBlocks.isEmpty()) {
+         return false;
+      }
+
+      if (this.isFrozen(piston)) {
+         return true;
+      }
+
+      for (Block block : movedBlocks) {
+         if (this.isFrozen(block)) {
+            return true;
+         }
+      }
+
+      return false;
    }
 
    public FrozenMachine find(String id) {
       if (id != null && !id.isBlank()) {
-         FrozenMachine exact = this.machines.values().stream().filter(machine -> machine.id().equalsIgnoreCase(id)).findFirst().orElse(null);
+         List<FrozenMachine> all;
+         synchronized (this.machines) {
+            all = new ArrayList<>(this.machines.values());
+         }
+
+         FrozenMachine exact = all.stream().filter(machine -> machine.id().equalsIgnoreCase(id)).findFirst().orElse(null);
          if (exact != null) {
             return exact;
          }
 
          String prefix = id.toLowerCase(Locale.ROOT);
-         List<FrozenMachine> matches = this.machines.values().stream().filter(machine -> machine.id().startsWith(prefix)).toList();
+         List<FrozenMachine> matches = all.stream().filter(machine -> machine.id().startsWith(prefix)).toList();
          return matches.size() == 1 ? matches.getFirst() : null;
       } else {
          return null;
@@ -369,24 +432,62 @@ public final class FreezeManager {
    }
 
    public List<FrozenMachine> list() {
-      return this.machines.values().stream().filter(FreezeManager::isProtected).toList();
+      List<FrozenMachine> copy;
+      synchronized (this.machines) {
+         copy = new ArrayList<>(this.machines.values());
+      }
+
+      copy.removeIf(machine -> !isProtected(machine));
+      return List.copyOf(copy);
    }
 
    public int activeCount() {
-      return (int)this.machines.values().stream().filter(FreezeManager::isProtected).count();
+      int count = 0;
+      synchronized (this.machines) {
+         for (FrozenMachine machine : this.machines.values()) {
+            if (isProtected(machine)) {
+               count++;
+            }
+         }
+      }
+
+      return count;
    }
 
    public List<FrozenMachine> verifyPending(List<BlockActivityDetector.ActivitySnapshot> activity, long quietPeriodMillis) {
+      return this.verifyPending(() -> activity, quietPeriodMillis);
+   }
+
+   /** The activity list is only built (a full scan of the counters) when a machine is actually being verified. */
+   public List<FrozenMachine> verifyPending(Supplier<List<BlockActivityDetector.ActivitySnapshot>> activitySource, long quietPeriodMillis) {
+      List<FrozenMachine> verifying = new ArrayList<>();
+      for (FrozenMachine machine : this.list()) {
+         if ("VERIFYING".equalsIgnoreCase(machine.status())) {
+            verifying.add(machine);
+         }
+      }
+
+      if (verifying.isEmpty()) {
+         return List.of();
+      }
+
+      List<BlockActivityDetector.ActivitySnapshot> activity = activitySource.get();
       long now = System.currentTimeMillis();
       long quietPeriod = Math.max(1000L, quietPeriodMillis);
       List<FrozenMachine> verified = new ArrayList<>();
 
-      for (FrozenMachine machine : this.list()) {
-         if ("VERIFYING".equalsIgnoreCase(machine.status())) {
+      for (FrozenMachine machine : verifying) {
+         {
             long lastActivity = this.verificationLastActivity.getOrDefault(machine.id(), machine.frozenAt());
+            Set<Long> componentKeys = new java.util.HashSet<>();
+            for (FrozenMachine.BlockCoordinate coordinate : machine.components()) {
+               componentKeys.add(pack(coordinate.x(), coordinate.y(), coordinate.z()));
+            }
 
             for (BlockActivityDetector.ActivitySnapshot snapshot : activity) {
-               if (snapshot.timestamp() > lastActivity && isComponentActivity(machine, snapshot)) {
+               if (snapshot.timestamp() > lastActivity
+                  && machine.world().equals(snapshot.world())
+                  && componentKeys.contains(pack(snapshot.x(), snapshot.y(), snapshot.z()))) {
                   lastActivity = snapshot.timestamp();
                }
             }
@@ -406,14 +507,6 @@ public final class FreezeManager {
       }
 
       return List.copyOf(verified);
-   }
-
-   private static boolean isComponentActivity(FrozenMachine machine, BlockActivityDetector.ActivitySnapshot activity) {
-      return !machine.world().equals(activity.world())
-         ? false
-         : machine.components()
-            .stream()
-            .anyMatch(coordinate -> coordinate.x() == activity.x() && coordinate.y() == activity.y() && coordinate.z() == activity.z());
    }
 
    private static FrozenMachine withStatus(FrozenMachine machine, String status) {
@@ -446,24 +539,36 @@ public final class FreezeManager {
       }
    }
 
+   private static long pack(int x, int y, int z) {
+      return ((long)(x & 0x3FFFFFF) << 38) | ((long)(z & 0x3FFFFFF) << 12) | ((y + 2048) & 0xFFFL);
+   }
+
    private void addBlockIndex(FrozenMachine machine) {
+      Map<Long, Set<String>> world = this.frozenBlocks.computeIfAbsent(machine.worldId(), ignored -> new ConcurrentHashMap<>());
       for (FrozenMachine.BlockCoordinate coordinate : machine.components()) {
-         this.frozenBlocks
-            .computeIfAbsent(blockKey(machine.worldId(), coordinate.x(), coordinate.y(), coordinate.z()), ignored -> new LinkedHashSet<>())
-            .add(machine.id());
+         world.computeIfAbsent(pack(coordinate.x(), coordinate.y(), coordinate.z()), ignored -> ConcurrentHashMap.newKeySet()).add(machine.id());
       }
    }
 
    private void removeBlockIndex(FrozenMachine machine) {
+      Map<Long, Set<String>> world = this.frozenBlocks.get(machine.worldId());
+      if (world == null) {
+         return;
+      }
+
       for (FrozenMachine.BlockCoordinate coordinate : machine.components()) {
-         String key = blockKey(machine.worldId(), coordinate.x(), coordinate.y(), coordinate.z());
-         Set<String> ids = this.frozenBlocks.get(key);
+         long key = pack(coordinate.x(), coordinate.y(), coordinate.z());
+         Set<String> ids = world.get(key);
          if (ids != null) {
             ids.remove(machine.id());
             if (ids.isEmpty()) {
-               this.frozenBlocks.remove(key);
+               world.remove(key, ids);
             }
          }
+      }
+
+      if (world.isEmpty()) {
+         this.frozenBlocks.remove(machine.worldId(), world);
       }
    }
 
@@ -472,7 +577,12 @@ public final class FreezeManager {
          return false;
       }
 
-      Set<String> ids = this.frozenBlocks.get(blockKey(world.getUID(), x, y, z));
+      Map<Long, Set<String>> positions = this.frozenBlocks.get(world.getUID());
+      if (positions == null) {
+         return false;
+      }
+
+      Set<String> ids = positions.get(pack(x, y, z));
       if (ids == null) {
          return false;
       }
@@ -493,10 +603,6 @@ public final class FreezeManager {
 
    private static boolean isProtected(FrozenMachine machine) {
       return isFrozen(machine) || "VERIFYING".equalsIgnoreCase(machine.status());
-   }
-
-   private static String blockKey(UUID worldId, int x, int y, int z) {
-      return dev.firesmasher.fireoptimizer.util.ChunkUtils.worldPrefix(worldId) + ":" + x + ":" + y + ":" + z;
    }
 
    public record FreezeResult(FrozenMachine machine, boolean created) {

@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -133,17 +133,25 @@ public final class FireOptimizer extends JavaPlugin {
       this.registerListeners();
       this.registerCommands();
       this.taskManager.start();
+      dev.firesmasher.fireoptimizer.util.Sched.startProbe(this);
       this.discordBotManager.start();
       this.features = new FireFeatures(this);
       this.features.enable();
-      this.webSessions.start();
+      if (this.webSessions != null) {
+         this.webSessions.start();
+      }
+
       if (this.getConfiguration("config.yml").getBoolean("general.startup-summary", true)) {
          this.loggerUtils.info("FireOptimizer " + this.getPluginMeta().getVersion() + " by firesmasher enabled (based on KZOptimizer by KAIZEN, now an independent codebase).");
       }
    }
 
    public void onDisable() {
-      this.webSessions.shutdown();
+      dev.firesmasher.fireoptimizer.util.Sched.stopProbe();
+      if (this.webSessions != null) {
+         this.webSessions.shutdown();
+      }
+
       if (this.features != null) {
          this.features.disable();
       }
@@ -216,7 +224,7 @@ public final class FireOptimizer extends JavaPlugin {
       this.itemOptimizer = new ItemOptimizer(this);
       this.worldOptimizer = new WorldOptimizer(this);
       this.taskManager = new TaskManager(this);
-      this.guiManager = new GUIManager(this);
+      this.guiManager = dev.firesmasher.fireoptimizer.util.Sched.DIALOGS ? new GUIManager(this) : null;
       this.performanceProfiler = new PerformanceProfiler(this);
       this.serverLoadAnalyzer = new ServerLoadAnalyzer(this);
       this.entityGovernor = new EntityGovernor(this);
@@ -281,7 +289,7 @@ public final class FireOptimizer extends JavaPlugin {
       return this.caseRecorder;
    }
 
-   private final dev.firesmasher.fireoptimizer.web.WebSessions webSessions = new dev.firesmasher.fireoptimizer.web.WebSessions(this);
+   private final dev.firesmasher.fireoptimizer.web.WebSessions webSessions = dev.firesmasher.fireoptimizer.util.Sched.DIALOGS ? new dev.firesmasher.fireoptimizer.web.WebSessions(this) : null;
 
    public dev.firesmasher.fireoptimizer.web.WebSessions getWebSessions() {
       return this.webSessions;

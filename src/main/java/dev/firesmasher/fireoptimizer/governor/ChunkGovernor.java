@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -83,14 +83,14 @@ public final class ChunkGovernor {
    private long protectionMillis = 30000L;
    private long protectionAt;
 
-   public void markActivity(Chunk chunk) {
+   public synchronized void markActivity(Chunk chunk) {
       if (chunk != null) {
          this.markActivity(chunk.getWorld().getUID(), chunk.getX(), chunk.getZ());
       }
    }
 
    /** Same as {@link #markActivity(Chunk)} without fetching the Chunk object (hot path). */
-   public void markActivity(org.bukkit.World world, int chunkX, int chunkZ) {
+   public synchronized void markActivity(org.bukkit.World world, int chunkX, int chunkZ) {
       if (world != null) {
          this.markActivity(world.getUID(), chunkX, chunkZ);
       }
@@ -116,7 +116,7 @@ public final class ChunkGovernor {
       }
    }
 
-   public boolean safeToUnload(Chunk chunk) {
+   public synchronized boolean safeToUnload(Chunk chunk) {
       if (chunk != null
          && this.plugin.getSettings().getBoolean("chunk-governor.safe-unloading.enabled", false)
          && !chunk.isForceLoaded()

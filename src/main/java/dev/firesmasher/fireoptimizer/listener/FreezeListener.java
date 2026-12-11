@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -50,43 +50,47 @@ public final class FreezeListener implements Listener {
       this.plugin = plugin;
    }
 
-   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+   @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
    public void onRedstone(BlockRedstoneEvent event) {
-      if (this.plugin.getFreezeManager().isFrozen(event.getBlock().getLocation())) {
+      if (this.plugin.getFreezeManager().isFrozen(event.getBlock())) {
          event.setNewCurrent(0);
       }
    }
 
-   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+   @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
    public void onPistonExtend(BlockPistonExtendEvent event) {
       if (this.plugin.getFreezeManager().shouldCancelPiston(event.getBlock(), event.getBlocks())) {
          event.setCancelled(true);
       }
    }
 
-   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+   @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
    public void onPistonRetract(BlockPistonRetractEvent event) {
       if (this.plugin.getFreezeManager().shouldCancelPiston(event.getBlock(), event.getBlocks())) {
          event.setCancelled(true);
       }
    }
 
-   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+   @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
    public void onDispense(BlockDispenseEvent event) {
-      if (this.plugin.getFreezeManager().isFrozen(event.getBlock().getLocation())) {
+      if (this.plugin.getFreezeManager().isFrozen(event.getBlock())) {
          event.setCancelled(true);
       }
    }
 
-   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+   @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
    public void onPhysics(BlockPhysicsEvent event) {
-      if (this.plugin.getFreezeManager().isFrozen(event.getBlock().getLocation())) {
+      if (this.plugin.getFreezeManager().isFrozen(event.getBlock())) {
          event.setCancelled(true);
       }
    }
 
-   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+   @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
    public void onHopperTransfer(InventoryMoveItemEvent event) {
+      if (!this.plugin.getFreezeManager().hasFrozen()) {
+         return;
+      }
+
       Inventory initiator = event.getInitiator();
       Inventory source = event.getSource();
       if (this.isFrozen(initiator) || this.isFrozen(source)) {

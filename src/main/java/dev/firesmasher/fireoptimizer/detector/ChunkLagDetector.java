@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -47,7 +47,7 @@ public final class ChunkLagDetector {
       this.plugin = plugin;
    }
 
-   public void record(Location location, boolean loaded) {
+   public synchronized void record(Location location, boolean loaded) {
       if (location != null && location.getWorld() != null) {
          String key = ChunkUtils.key(location.getWorld(), location.getBlockX() >> 4, location.getBlockZ() >> 4);
          long now = System.currentTimeMillis();
@@ -72,7 +72,7 @@ public final class ChunkLagDetector {
       }
    }
 
-   public Map<String, ChunkLagDetector.ChunkActivity> excessiveLoadChunks() {
+   public synchronized Map<String, ChunkLagDetector.ChunkActivity> excessiveLoadChunks() {
       int limit = Math.max(1, this.plugin.getConfiguration("lag-detection.yml").getInt("chunks.max-loads-per-window", 40));
       Map<String, ChunkLagDetector.ChunkActivity> result = new HashMap<>();
       this.activity.forEach((key, value) -> {
@@ -83,7 +83,7 @@ public final class ChunkLagDetector {
       return Map.copyOf(result);
    }
 
-   public int cleanupExpired() {
+   public synchronized int cleanupExpired() {
       int before = this.activity.size();
       this.prune(System.currentTimeMillis());
       return before - this.activity.size();

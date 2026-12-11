@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -47,7 +47,7 @@ public final class EntityGovernor {
       this.plugin = plugin;
    }
 
-   private final java.util.Map<String, Integer> limitCache = new java.util.HashMap<>();
+   private final java.util.Map<String, Integer> limitCache = new java.util.concurrent.ConcurrentHashMap<>();
    private long limitsAt;
    private boolean governorEnabled = true;
 

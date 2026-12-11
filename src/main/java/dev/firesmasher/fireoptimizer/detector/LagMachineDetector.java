@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -67,11 +67,13 @@ public final class LagMachineDetector {
    private final MachineActivityAnalyzer activityAnalyzer;
    private final TPSMonitor tpsMonitor = new TPSMonitor();
    private final SustainedImpactTracker impactTracker = new SustainedImpactTracker();
-   private final Map<String, Integer> confirmationScans = new HashMap<>();
-   private final Map<String, Long> lastConfirmed = new HashMap<>();
-   private final Map<String, Double> eventRates = new HashMap<>();
-   private final Map<String, LagMachineDetector.ConfirmedMachine> recentConfirmed = new LinkedHashMap<>();
-   private final Map<String, Long> lastUnidentifiedAlert = new HashMap<>();
+   private final Map<String, Integer> confirmationScans = new java.util.concurrent.ConcurrentHashMap<>();
+   private final Map<String, Long> lastConfirmed = new java.util.concurrent.ConcurrentHashMap<>();
+   private final Map<String, Double> eventRates = new java.util.concurrent.ConcurrentHashMap<>();
+   private final Map<String, LagMachineDetector.ConfirmedMachine> recentConfirmed = java.util.Collections.synchronizedMap(new LinkedHashMap<>());
+   private final Map<String, Long> lastUnidentifiedAlert = new java.util.concurrent.ConcurrentHashMap<>();
+   /** Per hot block: no machine analysis before this time. Stops the same flood fill from re-running every scan. */
+   private final Map<String, Long> nextAnalysisAt = new java.util.concurrent.ConcurrentHashMap<>();
    private String cursorAfterKey;
    private long lastIdleCleanup;
    private Sched.Handle fastDetectionTask;
@@ -88,8 +90,13 @@ public final class LagMachineDetector {
       this.activityAnalyzer = new MachineActivityAnalyzer(maxEntries, windowMillis);
    }
 
+   /** Activity of a frozen machine is being cancelled by FireOptimizer itself, so it must not keep the machine "hot". */
+   private boolean isFrozenLocation(Location location) {
+      return location != null && location.getWorld() != null && this.plugin.getFreezeManager().isFrozen(location);
+   }
+
    public void record(String type, Location location) {
-      if (this.activityDetector.enabled()) {
+      if (this.activityDetector.enabled() && !this.isFrozenLocation(location)) {
          if ("piston-activity".equals(type)) {
             if (this.pistonDetector.record(location, 1) != null) {
                this.scheduleFastDetection();
@@ -104,7 +111,7 @@ public final class LagMachineDetector {
    }
 
    public void recordPiston(Location location, int movedBlocks) {
-      if (this.activityDetector.enabled()) {
+      if (this.activityDetector.enabled() && !this.isFrozenLocation(location)) {
          this.observe("piston-activity", location, movedBlocks);
          if (this.pistonDetector.record(location, movedBlocks) != null) {
             this.scheduleFastDetection();
@@ -112,14 +119,14 @@ public final class LagMachineDetector {
       }
    }
 
-   public void stop() {
+   public synchronized void stop() {
       if (this.fastDetectionTask != null) {
          this.fastDetectionTask.cancel();
          this.fastDetectionTask = null;
       }
    }
 
-   private void scheduleFastDetection() {
+   private synchronized void scheduleFastDetection() {
       if (this.fastDetectionTask == null) {
          int passes = Math.max(1, Math.min(8, this.plugin.getSettings().getInt("lag-detection.fast-detection-passes", 2)));
          long delay = Math.max(1L, this.plugin.getSettings().getLong("lag-detection.fast-detection-delay-ticks", 1L));
@@ -195,15 +202,42 @@ public final class LagMachineDetector {
             scanLimit = Math.max(scanLimit, Math.min(128, this.plugin.getSettings().getInt("lag-detection.pressure-scan-candidates", 24)));
          }
 
-         int processed = Math.min(scanLimit, hotActivity.size());
+         int visited = 0;
+         int analysed = 0;
+         long scanStarted = System.nanoTime();
+         long scanBudget = tpsPressure ? 4_000_000L : 2_000_000L;
 
-         for (int offset = 0; offset < processed; offset++) {
+         for (int offset = 0; offset < hotActivity.size() && analysed < scanLimit; offset++) {
+            if (analysed > 0 && System.nanoTime() - scanStarted > scanBudget) {
+               break;
+            }
+
+            visited = offset + 1;
             BlockActivityDetector.ActivitySnapshot activity = hotActivity.get((start + offset) % hotActivity.size());
             String key = key(activity);
+            Long holdUntil = this.nextAnalysisAt.get(key);
+            if (holdUntil != null && now < holdUntil) {
+               continue;
+            }
+
+            World activityWorld = this.plugin.getServer().getWorld(activity.world());
+            if (activityWorld != null && this.plugin.getFreezeManager().isFrozen(activityWorld.getBlockAt(activity.x(), activity.y(), activity.z()))) {
+               continue;
+            }
+
+            analysed++;
             int scans = this.confirmationScans.merge(key, 1, (previous, ignored) -> previous + 1);
             if (scans >= minimumScans || tpsPressure) {
                World world = this.plugin.getServer().getWorld(activity.world());
-               if (world != null && world.isChunkLoaded(activity.x() >> 4, activity.z() >> 4)) {
+               if (world == null) {
+                  this.confirmationScans.remove(key);
+               } else {
+               Runnable regionTask = () -> {
+               if (!world.isChunkLoaded(activity.x() >> 4, activity.z() >> 4)) {
+                  this.confirmationScans.remove(key);
+                  return;
+               }
+               {
                   Location location = new Location(world, activity.x(), activity.y(), activity.z());
                   double eventsPerSecond = this.eventRates
                      .getOrDefault(
@@ -212,6 +246,7 @@ public final class LagMachineDetector {
                      );
                   MachineAnalyzer.Analysis analysis = this.machineAnalyzer
                      .analyze(location, activity.type(), activity.count(), activity.threshold(), scans, eventsPerSecond);
+                  this.nextAnalysisAt.put(key, now + (analysis.machine().confirmed() ? 1000L : 5000L));
                   if (!analysis.machine().confirmed()) {
                      String unidentifiedId = analysis.machine().components().isEmpty()
                         ? "unidentified:" + world.getUID() + ":" + (activity.x() >> 4) + ":" + (activity.z() >> 4)
@@ -246,6 +281,10 @@ public final class LagMachineDetector {
                   } else if (analysis.confirmed(minimumComponents, minimumMultiplier)) {
                      String machineId = FreezeManager.machineId(location, analysis.machine());
                      Long last = this.lastConfirmed.get(machineId);
+                     if (last != null && now - last < cooldown) {
+                        this.nextAnalysisAt.put(key, last + cooldown);
+                     }
+
                      if (last == null || now - last >= cooldown) {
                         PerformanceData performance = this.plugin.getPerformanceManager().latest();
                         long performanceMaxAge = Math.max(2L, this.plugin.getSettings().getLong("performance.interval-seconds", 10L)) * 2000L;
@@ -263,6 +302,7 @@ public final class LagMachineDetector {
                            }
 
                            this.lastConfirmed.put(machineId, now);
+                           this.nextAnalysisAt.put(key, now + cooldown);
                            WarningManager.PlayerIdentity owner = this.plugin.getWarningManager().identifyOwner(analysis.machine().components());
                            WarningManager.Suspect suspect = owner == null
                               ? this.plugin.getWarningManager().identifySuspect(location, analysis.machine().components())
@@ -384,15 +424,22 @@ public final class LagMachineDetector {
                         }
                      }
                   }
+               }
+               };
+               if (Sched.FOLIA) {
+                  Sched.region(this.plugin, world, activity.x() >> 4, activity.z() >> 4, Sched.guard(this.plugin, "Machine analysis", regionTask));
                } else {
-                  this.confirmationScans.remove(key);
+                  regionTask.run();
+               }
                }
             }
          }
 
-         if (processed > 0) {
-            this.cursorAfterKey = key(hotActivity.get((start + processed - 1) % hotActivity.size()));
+         if (visited > 0) {
+            this.cursorAfterKey = key(hotActivity.get((start + visited - 1) % hotActivity.size()));
          }
+
+         this.nextAnalysisAt.entrySet().removeIf(entry -> now >= entry.getValue() || !hotKeys.contains(entry.getKey()));
 
          this.confirmationScans.keySet().removeIf(keyx -> !hotKeys.contains(keyx));
          this.recentConfirmed.entrySet().removeIf(entry -> !hotKeys.contains(key(entry.getValue().location(), entry.getValue().activityType())));
@@ -413,6 +460,7 @@ public final class LagMachineDetector {
       this.lastIdleCleanup = now;
       long cooldown = Math.max(1L, this.plugin.getSettings().getLong("freeze.confirmation-cooldown-seconds", 120L)) * 1000L;
       this.confirmationScans.clear();
+      this.nextAnalysisAt.clear();
       this.recentConfirmed.clear();
       this.impactTracker.clear();
       this.eventRates.clear();
@@ -491,7 +539,9 @@ public final class LagMachineDetector {
    }
 
    public List<LagMachineDetector.ConfirmedMachine> recentConfirmed() {
-      return List.copyOf(this.recentConfirmed.values());
+      synchronized (this.recentConfirmed) {
+         return List.copyOf(this.recentConfirmed.values());
+      }
    }
 
    public List<BlockActivityDetector.ActivitySnapshot> activitySnapshots() {

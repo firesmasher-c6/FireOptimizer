@@ -1,0 +1,477 @@
+# ============================================================================
+# FireOptimizer messages (pt_br)
+#  - Formatting: MiniMessage (<bold>, <#55B5FF>...).
+#    Theme tags from the "colors" section work too: <accent> <info> <success>
+#    <warning> <critical> <muted> <dim> <value>. Placeholders use {name}.
+#    Old &a / &#RRGGBB codes still work and are converted on load.
+#  - Missing entries are re-added from the defaults on every start/reload, so you
+#    can delete a line to get its default back.
+# ============================================================================
+prefix: "<accent><bold>FIREOPTIMIZER</bold></accent> <dim>» <value>"
+
+# Theme colors. Use them as tags in any message, e.g. <accent>text</accent>.
+# The built-in <aqua>, <yellow>, ... command output is mapped onto them too.
+colors:
+  muted: "#8A8F98"
+  info: "#55B5FF"
+  success: "#6CFF6C"
+  critical: "#FF5555"
+  warning: "#FFD54A"
+  value: "#FFFFFF"
+  accent: "#55B5FF"
+  dim: "#5C6068"
+
+# ---------------------------------------------------------------- /fo gui ----
+# The menu is a set of dialogs: main board, Machines, Redstone, Performance, Worlds, Warnings and Settings.
+gui:
+  title: "<accent><bold>FireOptimizer</bold></accent>"
+  disabled: "<critical>O menu do FireOptimizer está desativado neste servidor."
+  state:
+    "on": "<success>LIGADO"
+    "off": "<critical>DESLIGADO"
+    reduced: "<warning>reduzida"
+    normal: "<success>normal"
+    good: "<success>{value}"
+    strained: "<warning>{value}"
+    bad: "<critical>{value}"
+    redstone-on: "<success>LIGADO"
+    redstone-off: "<critical>DESLIGADO"
+    redstone-paused: "<warning>PAUSADO (servidor sob carga)"
+    redstone-partial: "<warning>DESLIGADO em {count} mundo(s)"
+  # Status block at the top of the main dialog.
+  status:
+    performance: "<muted>TPS <value>{tps}   <dim>|   <muted>MSPT <value>{mspt}"
+    memory: "<muted>RAM <value>{ram}   <dim>|   <muted>CPU <value>{cpu}"
+    world: "<muted>Chunks <value>{chunks}   <dim>|   <muted>Entidades <value>{entities}"
+    machines: "<muted>Máquinas de lag <value>{active} <dim>({sources})"
+    frozen: "<muted>Congeladas <value>{frozen}   <dim>|   <muted>Redstone {state}"
+    tuning: "<muted>Mobs dormindo <value>{sleeping}   <dim>|   <muted>Distância de simulação {distance}"
+    sampling: "medindo..."
+    unavailable: "indisponível"
+    sources: "{count} fonte(s) de atividade"
+  # Button text. The tooltip is shown when hovering the button.
+  buttons:
+    performance:
+      label: "<value>Desempenho"
+      tooltip: "<muted>TPS, MSPT, memória ao vivo e a maior fonte de lag"
+    machines:
+      label: "<value>Máquinas"
+      tooltip: "<muted>Congeladas: {frozen}. Congele, descongele ou teletransporte-se a uma máquina"
+    redstone:
+      label: "<value>Redstone"
+      tooltip: "<muted>Liga ou desliga a redstone, globalmente ou por mundo"
+    worlds:
+      label: "<value>Mundos"
+      tooltip: "<muted>Chunks, entidades e limites de cada mundo"
+    auto-optimizer:
+      label: "<accent>Auto Otimizador <dim>· {state}"
+      tooltip: "<muted>Alternar a otimização automática"
+    optimize-now:
+      label: "<accent>Otimizar agora"
+      tooltip: "<muted>Executa uma otimização segura e mostra o que fez"
+    settings:
+      label: "<value>Configurações"
+      tooltip: "<muted>Edite o config.yml por este menu"
+    warnings:
+      label: "<value>Avisos"
+      tooltip: "<muted>Ver e zerar os registros de avisos dos jogadores"
+    reload:
+      label: "<value>Recarregar config"
+      tooltip: "<muted>Recarrega config.yml e lang/*.yml"
+    refresh:
+      label: "<muted>Atualizar"
+      tooltip: "<muted>Atualiza os números"
+    close:
+      label: "<muted>Fechar"
+    back:
+      label: "<muted>Voltar"
+      tooltip: "<muted>Voltar ao menu anterior"
+    save:
+      label: "<success>Salvar"
+      tooltip: "<muted>Grava estas configurações no config.yml"
+
+  # ---- Settings: the hub and one editable page per category ----
+  settings:
+    title: "<#55B5FF><bold>Configurações"
+    intro: "<muted>Escolha uma página. As alterações são gravadas no config.yml e aplicadas na hora."
+    saved: "<success>Salvo(s) {count} ajuste(s) no config.yml."
+    unchanged: "<muted>Nada mudou."
+    choices:
+      balanced: "Equilibrado"
+      performance: "Desempenho"
+      extreme: "Extremo"
+      custom: "Personalizado"
+      alert: "Só alertar"
+      kick: "Expulsar"
+      ban: "Banir"
+      elevated: "Elevado"
+      critical: "Crítico"
+    categories:
+      optimizer:
+        label: "<warning>Otimizador"
+        tooltip: "<muted>Otimização automática, perfil, proteção de TPS e limites"
+        title: "<warning><bold>Otimizador"
+        description: "<muted>Quão agressivamente o servidor é otimizado, e os limites de entidades e chunks."
+      detection:
+        label: "<critical>Detecção de lag"
+        tooltip: "<muted>O que fazer quando uma máquina de lag é confirmada"
+        title: "<critical><bold>Detecção de lag"
+        description: "<muted>Detecção e ação sobre máquinas de lag confirmadas."
+      freeze:
+        label: "<info>Congelamento"
+        tooltip: "<muted>Quando as máquinas são congeladas e descongeladas"
+        title: "<info><bold>Congelamento"
+        description: "<muted>Máquinas congeladas mantêm cada bloco e item; elas só param de funcionar."
+      mobs:
+        label: "<success>Limitador de mobs"
+        tooltip: "<muted>Limites de mobs por chunk"
+        title: "<success><bold>Limitador de mobs"
+        description: "<muted>Cancela spawns em chunks que já têm mobs demais."
+      tuning:
+        label: "<warning>Ajuste do servidor"
+        tooltip: "<muted>Redução de IA de mobs e distância de simulação dinâmica"
+        title: "<warning><bold>Ajuste do servidor"
+        description: "<muted>Opcional e totalmente reversível. Ambos ficam desligados até você ligá-los aqui."
+      extras:
+        label: "<warning>Otimizações extras"
+        tooltip: "<muted>Spawners, aldeões, veículos, pérolas, decorações, distância de visão, fogo"
+        title: "<warning><bold>Otimizações extras"
+        description: "<muted>Opcional e totalmente reversível. Tudo fica desligado até você ligar aqui."
+      smartclear:
+        label: "<accent>ClearLag inteligente"
+        tooltip: "<muted>Limpa itens dropados só em chunks lotados"
+        title: "<accent><bold>ClearLag inteligente"
+        description: "<muted>Contagem regressiva e então só o chunk lotado é limpo. Mundos e regiões podem ser excluídos no config.yml (smart-clear)."
+      alerts:
+        label: "<info>Alertas"
+        tooltip: "<muted>Alertas de chat, console e som"
+        title: "<info><bold>Alertas"
+        description: "<muted>Quem fica sabendo das detecções, e como."
+    fields:
+      optimizer:
+        auto: "<muted>Otimização automática"
+        profile: "<muted>Perfil de otimização"
+        protection: "<muted>Proteção de TPS"
+        protection-redstone: "<muted>Pausar a redstone quando o TPS estiver crítico"
+        entity-governor: "<muted>Limites de entidades"
+        mobs-per-world: "<muted>Mobs por mundo (0 = sem limite)"
+        items-per-world: "<muted>Itens por mundo (0 = sem limite)"
+        safe-unloading: "<muted>Descarregamento seguro de chunks"
+        max-chunks: "<muted>Chunks carregados por mundo (0 = sem limite)"
+        item-cleanup: "<muted>Limpeza de itens"
+      detection:
+        enabled: "<muted>Detecção de lag"
+        tps-protection: "<muted>Congelar automaticamente só com TPS baixo"
+        tps-threshold: "<muted>Congelar automaticamente abaixo de TPS"
+        farm-protection: "<muted>Proteção de farms"
+        punishment: "<muted>Ação sobre máquinas de lag confirmadas"
+        confidence: "<muted>Confiança mínima para agir"
+        detect-tnt: "<muted>Detectar máquinas de TNT"
+        detect-falling: "<muted>Detectar máquinas de blocos caindo"
+        detect-fluids: "<muted>Detectar máquinas de fluidos (pesado)"
+        detect-deaths: "<muted>Detectar grinders de mobs"
+        detect-crafters: "<muted>Detectar spam de crafters"
+        scan-ticks: "<muted>Intervalo de varredura da detecção (ticks)"
+      freeze:
+        enabled: "<muted>Congelamento de máquinas"
+        persist: "<muted>Manter máquinas congeladas após reinícios"
+        auto-freeze: "<muted>Congelar máquinas confirmadas automaticamente"
+        auto-unfreeze: "<muted>Descongelar automaticamente"
+        unfreeze-after: "<muted>Descongelar após (segundos)"
+        min-components: "<muted>Tamanho mínimo da máquina (blocos)"
+        min-scans: "<muted>Varreduras de confirmação necessárias"
+      mobs:
+        enabled: "<muted>Limitador de mobs por chunk"
+        per-chunk: "<muted>Máx. de mobs por chunk"
+        same-type: "<muted>Máx. de um mesmo tipo por chunk"
+        skip-named: "<muted>Nunca bloquear mobs com nome"
+      tuning:
+        ai-culling: "<muted>Redução de IA de mobs"
+        ai-radius: "<muted>Manter mobs ativos a menos de (blocos)"
+        ai-under-load: "<muted>Reduzir só enquanto o servidor está sob carga"
+        distance: "<muted>Distância de simulação dinâmica"
+        distance-level: "<muted>Reduzir distância no nível"
+        distance-value: "<muted>Distância de simulação reduzida (chunks)"
+        hopper-protection: "<muted>Segurar funis quentes"
+        arrow-cleanup: "<muted>Remover flechas cravadas"
+        tnt-compression: "<muted>Comprimir TNT ativado"
+        entity-minimizer: "<muted>Minimizar entidades por chunk"
+        arrow-age: "<muted>Remover flechas cravadas há mais de (segundos)"
+        gravity: "<muted>Limitar blocos caindo (areia, cascalho...)"
+        gravity-chunk: "<muted>Blocos caindo por chunk"
+        gravity-world: "<muted>Blocos caindo por mundo"
+        tnt-blasts: "<muted>Limitar dano de TNT quando houver spam"
+      extras:
+        spawner: "<muted>Limitação de spawners"
+        spawner-mobs: "<muted>Parar o spawner com tantos mobs por perto"
+        villagers: "<muted>Lobotomizar aldeões emparedados"
+        vehicles: "<muted>Limitar carrinhos e barcos"
+        vehicles-chunk: "<muted>Veículos por chunk"
+        pearls: "<muted>Bloquear pérolas para chunks descarregados"
+        decorations: "<muted>Limitar suportes de armadura e molduras"
+        armor-stands: "<muted>Suportes de armadura por chunk"
+        item-frames: "<muted>Molduras e quadros por chunk"
+        view: "<muted>Reduzir a distância de visão sob carga"
+        view-level: "<muted>Reduzir distância de visão no nível"
+        view-value: "<muted>Distância de envio reduzida (chunks)"
+        fireballs: "<muted>Remover crânios de wither e bolas de fogo que erram"
+        fireball-age: "<muted>Remover após (segundos)"
+        fire: "<muted>Frear a propagação do fogo sob carga"
+      smartclear:
+        enabled: "<muted>ClearLag inteligente"
+        threshold: "<muted>Itens em um chunk que iniciam a contagem regressiva"
+        countdown: "<muted>Contagem regressiva (segundos)"
+        radius: "<muted>Avisar jogadores a menos de (chunks)"
+        cooldown: "<muted>Espera após uma limpeza (segundos)"
+        keep-named: "<muted>Nunca limpar itens com nome"
+        keep-enchanted: "<muted>Nunca limpar itens encantados"
+        keep-shulkers: "<muted>Nunca limpar shulker boxes"
+      alerts:
+        notifications: "<muted>Alertas"
+        detection-alerts: "<muted>Alertas de máquinas de lag"
+        alert-message-op: "<muted>Alerta no chat (staff)"
+        alert-broadcast: "<muted>Alerta no chat (todos)"
+        alert-actionbar-op: "<muted>Alerta na actionbar (staff)"
+        alert-actionbar-global: "<muted>Alerta na actionbar (todos)"
+        console-alerts: "<muted>Alertas no console"
+        sound: "<muted>Som de alerta"
+
+  # ---- Machines ----
+  machines:
+    title: "<critical><bold>Máquinas"
+    intro: "<muted>Congeladas: <value>{frozen}   <muted>Detectadas, não congeladas: <value>{detected}"
+    frozen-title: "<info><bold>Máquinas congeladas"
+    detected-title: "<critical><bold>Máquinas detectadas"
+    none-frozen: "<muted>Nenhuma máquina está congelada."
+    none-detected: "<muted>Nenhuma máquina de lag sem congelar foi detectada recentemente."
+    frozen-hint: "<muted>Clique em uma máquina para inspecioná-la ou descongelá-la."
+    detected-hint: "<muted>Clique em uma máquina para inspecioná-la ou congelá-la."
+    buttons:
+      frozen:
+        label: "<info>Congeladas ({count})"
+        tooltip: "<muted>Máquinas congeladas ou em verificação"
+      detected:
+        label: "<critical>Detectadas ({count})"
+        tooltip: "<muted>Máquinas de lag confirmadas que ainda estão funcionando"
+      unfreeze:
+        label: "<success>Descongelar"
+        tooltip: "<muted>Deixa esta máquina funcionar de novo"
+      freeze:
+        label: "<info>Congelar"
+        tooltip: "<muted>Para esta máquina sem mexer nos blocos"
+      freeze-all:
+        label: "<info>Congelar todas as detectadas"
+        tooltip: "<muted>Congela cada máquina detectada que ainda esteja funcionando"
+      unfreeze-all:
+        label: "<success>Descongelar todas"
+        tooltip: "<muted>Restaura cada máquina congelada"
+      teleport:
+        label: "<warning>Teletransportar"
+        tooltip: "<muted>Ir até esta máquina"
+    entry:
+      label: "<value>{id}"
+      frozen-tooltip: "<muted>Tipo: <value>{type}\n<muted>Status: <value>{status}\n<muted>Congelada há: <value>{age}\n<muted>Blocos: <value>{components}"
+      detected-tooltip: "<muted>Tipo: <value>{type}\n<muted>Gravidade: <value>{severity}\n<muted>Dono: <value>{owner}\n<muted>Blocos: <value>{components}"
+    detail:
+      title: "<#55B5FF><bold>Máquina"
+      id: "<muted>ID: <value>{id}"
+      status: "<muted>Status: <value>{status}"
+      not-frozen: "<critical>Funcionando"
+      type: "<muted>Tipo: <value>{type}"
+      location: "<muted>Mundo: <value>{world}   <muted>em <value>{x}, {y}, {z}   <dim>(chunk {cx}, {cz})"
+      components: "<muted>Blocos na máquina: <value>{components}"
+      severity: "<muted>Gravidade: <value>{severity}   <muted>Atividade: <value>{activity}"
+      age: "<muted>Congelada há: <value>{age}"
+      events: "<muted>Detectada por: <value>{activity} <dim>({events}/{threshold} eventos)"
+      owner: "<muted>Dono: <value>{owner}"
+    feedback:
+      unfrozen: "<success>Máquina restaurada <value>{id}<success>."
+      frozen: "<success>Máquina congelada <value>{id} <muted>({status})<success>."
+      freeze-failed: "<critical>Não foi possível congelar: {reason}"
+      teleported: "<muted>Teletransportado para {x}, {y}, {z}."
+      frozen-all: "<success>Congeladas: {done} máquina(s), {failed} não puderam ser congeladas."
+      unfrozen-all: "<success>Restauradas: {count} máquina(s)."
+      gone: "<warning>Essa máquina não está mais na lista."
+      gone-body: "<muted>Essa máquina não está mais na lista. Ela pode ter sido descongelada ou expirado."
+
+  # ---- Redstone ----
+  redstone:
+    title: "<critical><bold>Redstone"
+    intro: "<muted>A redstone desligada mantém o estado atual: os sinais param de mudar e pistões, dispensers e droppers param. Nada quebra. Jogadores com <value>fireoptimizer.bypass<muted> mantêm a redstone funcionando ao redor deles."
+    paused: "<warning>Pausada agora porque o servidor está sob carga crítica."
+    hot: "<muted>Chunks quentes: <value>{count}"
+    global: "<muted>Redstone em todo lugar"
+    world: "<muted>Redstone em {world}"
+    on-critical: "<muted>Pausar a redstone quando o TPS estiver crítico"
+    save-tooltip: "<muted>Aplicar os interruptores de redstone"
+    saved: "<success>Configurações de redstone salvas."
+
+  # ---- Performance / worlds / optimize ----
+  performance:
+    title: "<info><bold>Desempenho"
+    waiting: "<warning>O monitor de desempenho está coletando a primeira amostra."
+    tps: "<muted>TPS: <value>{tps1} <dim>(1m)   <value>{tps5} <dim>(5m)"
+    mspt: "<muted>MSPT: <value>{mspt}   <muted>tendência: <value>{delta}"
+    memory: "<muted>Heap: <value>{used} / {max} <dim>({percent}%)"
+    gc: "<muted>Coletas de GC: <value>{count}   <muted>tempo: <value>{millis}ms"
+    world: "<muted>Chunks carregados: <value>{chunks}   <muted>Entidades: <value>{entities}"
+    level: "<muted>Nível do otimizador: <value>{level}   <muted>perfil: <value>{profile}   <muted>proteção: <value>{protection}"
+    no-lag: "<success>Nenhuma fonte de lag ativa."
+    lag-source: "<warning>Maior fonte de lag: <value>{type} <muted>em <value>{world} {x}, {y}, {z}"
+  worlds:
+    title: "<success><bold>Mundos"
+    waiting: "<muted>Aguardando a primeira varredura de mundos."
+    entry: "<value>{world} <muted>chunks <value>{chunks} <muted>entidades <value>{entities} <dim>(mobs {mobs}, itens {items}, aldeões {villagers}) <muted>redstone <value>{redstone}"
+    overload: "<warning>{world}: {category} {count}/{limit}"
+    cleanup:
+      label: "<warning>Limpar itens"
+      tooltip: "<muted>Executa agora a limpeza segura de itens"
+      started: "<success>Limpeza de itens iniciada."
+      not-started: "<warning>A limpeza de itens não iniciou (desativada, já em andamento ou nada para limpar). Ative em Configurações, Otimizador."
+  optimize:
+    title: "<warning><bold>Resultado da otimização"
+    level: "<muted>Nível do otimizador: <value>{level}"
+
+  # ---- Warnings ----
+  warnings:
+    title: "<critical><bold>Avisos"
+    none: "<muted>Nenhum registro de avisos."
+    hint: "<muted>Clique em um jogador para ver ou zerar seus avisos."
+    detail: "<value>{player} <muted>tem <value>{count}/{max} <muted>avisos."
+    entry:
+      label: "<value>{player} <muted>{count}/{max}"
+      tooltip: "<muted>Abrir este registro"
+    reset:
+      label: "<critical>Zerar"
+      tooltip: "<muted>Volta os avisos deste jogador para zero"
+      done: "<success>Avisos zerados para {player}."
+
+reload:
+  success: "<success>Configuração e lang/*.yml recarregados."
+
+permission:
+  denied: "<critical>Você não tem permissão para fazer isso."
+  action-denied: "<critical>Você não tem permissão para essa ação."
+
+error:
+  unknown-command: "<critical>Comando desconhecido. Use <value>/{label} help<critical>."
+  invalid-command: "<critical>{reason}"
+  command-failed: "<critical>Esse comando falhou. Verifique o console."
+  player-only: "<critical>Só jogadores podem usar isso."
+
+help:
+  title: "<#55B5FF>Comandos do FireOptimizer"
+  command: "<dim>/<value>{label} <#55B5FF>{command} <dim>- <muted>{description}"
+  descriptions:
+    help: "Mostra esta ajuda."
+    gui: "Abre o menu do otimizador."
+    reload: "Recarrega config.yml, discord.yml e lang/*.yml."
+    status: "Mostra o status do servidor e do plugin."
+    optimize: "Executa agora uma otimização segura."
+    performance: "Mostra TPS, MSPT e memória."
+    lag: "Lista as máquinas de lag confirmadas."
+    scan: "Mostra detecções recentes de máquinas de lag."
+    inspect: "Inspeciona uma máquina por ID."
+    freeze: "Congela uma máquina confirmada."
+    unfreeze: "Restaura uma máquina congelada."
+    freezeall: "Congela todas as máquinas detectadas."
+    unfreezeall: "Restaura todas as máquinas congeladas."
+    tp: "Teletransporta até uma máquina por ID."
+    override: "Substitui uma máquina confirmada."
+    chunks: "Mostra estatísticas de chunks carregados."
+    entities: "Mostra estatísticas de entidades."
+    memory: "Mostra o uso de memória."
+    redstone: "Mostra ou altera a redstone: /fo redstone \\<on|off|status> [world]."
+    auto: "Liga ou desliga a otimização automática."
+    profile: "Mostra ou altera o perfil de otimização."
+    diagnose: "Executa um diagnóstico."
+    profiler: "Mostra o profiler de desempenho."
+    history: "Mostra o histórico recente de remoções."
+    protection: "Mostra ou altera a proteção de TPS."
+    topchunks: "Lista os chunks com mais entidades."
+    bar: "Alterna a bossbar ao vivo de TPS/MSPT/RAM."
+    case: "Grava um caso de lag e gera um link: /fo case [segundos] [nota]."
+    web: "Abre o mapa web ao vivo: /fo web [grant|revoke|list|logout]."
+    version: "Mostra a versão em uso, compatibilidade e a última versão."
+    warnings: "Gerencia os registros de avisos."
+
+commands:
+  freezeall-complete: "<success>Congeladas: <value>{frozen}<success> máquina(s); <value>{failed}<muted> não puderam ser congeladas."
+  unfreezeall-complete: "<success>Restauradas: <value>{count}<success> máquina(s) congelada(s)."
+  tp-done: "<muted>Teletransportado para <value>{id}<muted>."
+  tp-usage: "<warning>Uso: /fireoptimizer tp \\<machine-id>"
+  redstone-status: "<muted>Redstone: <value>{state}"
+  redstone-changed: "<success>Redstone alterada para {state} {where}."
+  redstone-usage: "<warning>Uso: /fireoptimizer redstone \\<on|off|status> [mundo]"
+  no-lag-machines: "<muted>Nenhuma máquina de lag confirmada."
+  lag-machines-title: "<#55B5FF>Máquinas de lag confirmadas:"
+  scan-count: "<muted>Máquinas confirmadas nas varreduras recentes: <value>{count}"
+  freeze-none: "<muted>Não há máquinas confirmadas para congelar."
+  freeze-title: "<#55B5FF>Máquinas que podem ser congeladas:"
+  freeze-usage: "<warning>Use <value>/fireoptimizer freeze \\<machine-id> <muted>(os IDs parecem com: <value>world-120.64.-33-7--3<muted>)"
+  freeze-complete: "<success>Máquina congelada <value>{id} <muted>({status})<success>."
+  unfreeze-none: "<muted>Não há máquinas congeladas."
+  unfreeze-title: "<#55B5FF>Máquinas congeladas:"
+  unfreeze-usage: "<warning>Use <value>/fireoptimizer unfreeze \\<machine-id>"
+  unfreeze-complete: "<success>Máquina restaurada <value>{id}<success>."
+
+# ------------------------------------------------- /fo bar and /fo topchunks ---
+bar:
+  player-only: "<critical>Só jogadores podem usar a barra de desempenho."
+  enabled: "<muted>Barra de desempenho <success>ligada<muted>."
+  disabled: "<muted>Barra de desempenho <critical>desligada<muted>."
+  # MiniMessage. {color} is replaced by the good/warn/bad color from config.yml.
+  format: "\\<#55b5ff>\\<bold>FireOptimizer\\</bold> \\<dark_gray>| \\<white>TPS \\<{color}>{tps} \\<dark_gray>| \\<white>MSPT \\<{color}>{mspt} \\<dark_gray>| \\<white>RAM \\<#55b5ff>{used}\\<gray>/\\<white>{max}MB"
+
+topchunks:
+  usage: "<warning>Uso: /fireoptimizer topchunks [1-{max}]"
+  title: "<value>Chunks mais ocupados <muted>(entidades + entidades de bloco)"
+  empty: "<muted>Nenhum chunk carregado tem entidades."
+  entry: "<dim>{rank}. <#55B5FF>{score} <muted>({entities} entidades, {blocks} entidades de bloco) <value>{world} <muted>chunk {x}, {z} <dim>(bloco {blockx}, {blockz})"
+
+detection:
+  frozen:
+    title: "<critical><bold>Máquina de lag detectada </bold><dim>- <info><bold>CONGELADA"
+    summary: "<muted>A máquina foi <info>congelada<muted> automaticamente. Seus blocos e itens estão intactos; use <value>/fireoptimizer unfreeze {id}<muted> para restaurá-la."
+  not-frozen:
+    title: "<critical><bold>Máquina de lag detectada </bold><dim>- <warning><bold>NÃO CONGELADA"
+    summary: "<muted>A máquina <warning>ainda está funcionando<muted>. Congele-a manualmente com <value>/fireoptimizer freeze {id}<muted>. <dim>({cause})"
+  player: "<muted>Dono: <value>{player}"
+  world: "<muted>Mundo: <value>{world}"
+  location: "<muted>Local: <value>{x}, {y}, {z}"
+  reason: "<muted>Motivo: <value>{reason}"
+  actionbar:
+    frozen: "<critical><bold>Máquina de lag </bold><dim>- <info><bold>CONGELADA </bold><muted>em <value>{world} {x}, {y}, {z} <dim>(<value>{player}<dim>)"
+    not-frozen: "<critical><bold>Máquina de lag </bold><dim>- <warning><bold>NÃO CONGELADA </bold><muted>em <value>{world} {x}, {y}, {z} <dim>(<value>{player}<dim>)"
+
+discord:
+  title: "Máquina de lag detectada"
+  freeze-yes: "Congelada"
+  freeze-no: "Não congelada"
+  fields:
+    player: "Jogador"
+    location: "Local"
+    world: "Mundo"
+    reason: "Motivo"
+    freeze: "Congelar"
+
+warning:
+  kick: "<critical>You were removed by FireOptimizer.\n<muted>Motivo: <value>{reason}"
+  ban: "<critical>You were banned by FireOptimizer.\n<muted>Motivo: <value>{reason}"
+
+smart-clear:
+  countdown: "<warning><bold>ClearLag </bold><muted>- <value>{items} <muted>itens dropados perto de você serão limpos em <warning>{seconds}s"
+  cleared: "<warning><bold>ClearLag </bold><muted>- limpos: <value>{items} <muted>itens dropados por perto"
+  cancelled: "<warning><bold>ClearLag </bold><muted>- limpeza cancelada, os itens sumiram"
+
+version:
+  title: "<accent><bold>FireOptimizer</bold> <value>{version}"
+  server: "<muted>Servidor <value>{platform} {minecraft} <dim>|</dim> <muted>Java <value>{java}"
+  compat-ok: "<muted>Compatibilidade <success>compatível <dim>(requer {min} ou mais recente)"
+  compat-no: "<muted>Compatibilidade <critical>não compatível <dim>(requer {min} ou mais recente, esta é {minecraft})"
+  checking: "<muted>Verificando a última versão no Modrinth..."
+  latest: "<muted>Última <value>{latest} <dim>({date}, {games})"
+  up-to-date: "<success>Você está usando a última versão."
+  outdated: "<warning>Há uma versão mais recente disponível: <value>{latest}"
+  link: "<muted>Download: <info><click:open_url:'https://modrinth.com/plugin/fireoptimizer'>modrinth.com/plugin/fireoptimizer</click>"
+  failed: "<critical>Could not check Modrinth: {reason}"

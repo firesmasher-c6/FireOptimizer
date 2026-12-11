@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -53,7 +53,7 @@ public final class HopperDetector {
       this.plugin = plugin;
    }
 
-   public void record(Location location) {
+   public synchronized void record(Location location) {
       if (location != null && location.getWorld() != null) {
          String key = ChunkUtils.key(location.getWorld(), location.getBlockX() >> 4, location.getBlockZ() >> 4);
          this.prune();
@@ -70,7 +70,7 @@ public final class HopperDetector {
       }
    }
 
-   public boolean isHot(Location location) {
+   public synchronized boolean isHot(Location location) {
       if (location != null && location.getWorld() != null) {
          String key = ChunkUtils.key(location.getWorld(), location.getBlockX() >> 4, location.getBlockZ() >> 4);
          HopperDetector.Counter counter = this.transfers.get(key);
@@ -85,7 +85,7 @@ public final class HopperDetector {
       }
    }
 
-   public Map<String, Integer> hotChunks() {
+   public synchronized Map<String, Integer> hotChunks() {
       Map<String, Integer> result = new HashMap<>();
       this.refresh();
       int max = this.cachedLimit;
@@ -97,7 +97,7 @@ public final class HopperDetector {
       return Map.copyOf(result);
    }
 
-   public int cleanupExpired() {
+   public synchronized int cleanupExpired() {
       int before = this.transfers.size();
       this.lastPrune = 0L;
       this.prune();

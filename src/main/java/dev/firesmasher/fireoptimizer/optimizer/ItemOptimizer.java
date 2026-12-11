@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -79,7 +79,7 @@ public final class ItemOptimizer {
 
          label45:
          for (World world : Bukkit.getWorlds()) {
-            Chunk[] removalsLimit = world.getLoadedChunks();
+            Chunk[] removalsLimit = Sched.loadedChunks(world);
             int entitiesLimit = removalsLimit.length;
             int chunksPerTick = 0;
 
@@ -109,13 +109,13 @@ public final class ItemOptimizer {
          int removalsLimit = Math.max(1, config.getInt("item-cleanup.max-removals-per-run", 100));
          int entitiesLimit = Math.max(1, config.getInt("item-cleanup.max-entities-per-chunk", 512));
          int chunksPerTick = Math.max(1, config.getInt("item-cleanup.chunks-per-tick", 1));
-         int[] removed = new int[]{0};
+         java.util.concurrent.atomic.AtomicInteger removed = new java.util.concurrent.atomic.AtomicInteger();
          this.plugin.getLogger().info("Safe item cleanup scanning at most " + this.queue.size() + " loaded chunks.");
          this.task = Sched.timer(this.plugin,
                () -> {
                   int scanned = 0;
 
-                  while (scanned++ < chunksPerTick && !this.queue.isEmpty() && removed[0] < removalsLimit) {
+                  while (scanned++ < chunksPerTick && !this.queue.isEmpty() && removed.get() < removalsLimit) {
                      ItemOptimizer.ChunkRef ref = this.queue.pollFirst();
                      World worldx = Bukkit.getWorld(ref.worldId());
                      if (worldx == null) {
@@ -130,7 +130,7 @@ public final class ItemOptimizer {
                         Entity[] entities = worldx.getChunkAt(ref.x(), ref.z()).getEntities();
                         int count = Math.min(entities.length, entitiesLimit);
 
-                        for (int i = 0; i < count && removed[0] < removalsLimit; i++) {
+                        for (int i = 0; i < count && removed.get() < removalsLimit; i++) {
                            if (entities[i] instanceof Item item
                               && item.isValid()
                               && item.isOnGround()
@@ -141,15 +141,15 @@ public final class ItemOptimizer {
                               ItemStack stack = item.getItemStack();
                               if (allowed.contains(stack.getType()) && !stack.hasItemMeta()) {
                                  item.remove();
-                                 removed[0]++;
+                                 removed.incrementAndGet();
                               }
                            }
                         }
                      });
                   }
 
-                  if (this.queue.isEmpty() || removed[0] >= removalsLimit) {
-                     this.finish(removed[0]);
+                  if (this.queue.isEmpty() || removed.get() >= removalsLimit) {
+                     this.finish(removed.get());
                   }
                },
                1L,

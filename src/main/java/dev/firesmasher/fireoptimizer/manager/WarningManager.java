@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -75,7 +75,7 @@ public final class WarningManager {
       this.plugin = plugin;
    }
 
-   public void recordPlacement(Block block, Player player) {
+   public synchronized void recordPlacement(Block block, Player player) {
       this.recordOwner(block, player);
       this.recordPresence(player, block.getLocation());
    }
@@ -93,14 +93,14 @@ public final class WarningManager {
       }
    }
 
-   public void recordBreak(Block block) {
+   public synchronized void recordBreak(Block block) {
       if (this.blockOwners.remove(blockKey(block)) != null) {
          this.dirty = true;
       }
    }
 
    /** A player used a lever, button, plate or machine block: remembered as a clue for who runs a machine. */
-   public void recordInteraction(Block block, Player player) {
+   public synchronized void recordInteraction(Block block, Player player) {
       if (isInteractive(block.getType())) {
          put(this.blockInteractions, blockKey(block), new WarningManager.Interaction(player.getUniqueId(), player.getName(), System.currentTimeMillis()));
          this.recordPresence(player, block.getLocation());
@@ -108,7 +108,7 @@ public final class WarningManager {
    }
 
    /** Called when a player enters a new chunk (or places / uses something); remembers who was last around each chunk. */
-   public void recordPresence(Player player, Location location) {
+   public synchronized void recordPresence(Player player, Location location) {
       if (location.getWorld() != null) {
          String key = chunkKey(location.getWorld().getUID(), location.getBlockX() >> 4, location.getBlockZ() >> 4);
          put(this.chunkPresence, key, new WarningManager.Interaction(player.getUniqueId(), player.getName(), System.currentTimeMillis()));
@@ -116,7 +116,7 @@ public final class WarningManager {
    }
 
    /** The player who reliably owns the machine: most of its attributed blocks were placed by one player. */
-   public WarningManager.PlayerIdentity identifyOwner(List<Block> components) {
+   public synchronized WarningManager.PlayerIdentity identifyOwner(List<Block> components) {
       int minimum = Math.max(1, this.plugin.getSettings().getInt("lag-detection.ownership.minimum-attributed-components", 2));
       double dominance = Math.max(0.5D, Math.min(1.0D, this.plugin.getSettings().getDouble("lag-detection.ownership.dominance", 0.6D)));
       UUID owner = verifiedOwner(components.stream().map(block -> this.blockOwners.get(blockKey(block))).toList(), minimum, dominance);
@@ -133,7 +133,7 @@ public final class WarningManager {
     * levers/buttons/blocks, else the nearest online player, else whoever was last seen in its chunks.
     * Only used to name a suspect in alerts - never to punish.
     */
-   public WarningManager.Suspect identifySuspect(Location location, List<Block> components) {
+   public synchronized WarningManager.Suspect identifySuspect(Location location, List<Block> components) {
       if (location == null || location.getWorld() == null || !this.plugin.getSettings().getBoolean("lag-detection.ownership.suspect.enabled", true)) {
          return null;
       }
@@ -156,12 +156,17 @@ public final class WarningManager {
       Player nearest = null;
       double nearestDistance = radius * radius;
       for (Player player : location.getWorld().getPlayers()) {
-         if (player.getGameMode() != GameMode.SPECTATOR) {
-            double distance = player.getLocation().distanceSquared(location);
-            if (distance <= nearestDistance) {
-               nearest = player;
-               nearestDistance = distance;
+         try {
+            if (player.getGameMode() != GameMode.SPECTATOR) {
+               Location at = player.getLocation();
+               double distance = at.getWorld() == location.getWorld() ? at.distanceSquared(location) : Double.MAX_VALUE;
+               if (distance <= nearestDistance) {
+                  nearest = player;
+                  nearestDistance = distance;
+               }
             }
+         } catch (RuntimeException ignored) {
+            // Folia: a player owned by another region cannot be read from here.
          }
       }
 
@@ -235,7 +240,7 @@ public final class WarningManager {
    }
 
    /** Loads block owners saved by an earlier run (data/block-owners.dat). */
-   public void load() {
+   public synchronized void load() {
       Path file = this.ownersFile();
       if (!Files.isRegularFile(file)) {
          return;
@@ -284,7 +289,7 @@ public final class WarningManager {
       }
    }
 
-   private List<String> snapshot() {
+   private synchronized List<String> snapshot() {
       this.dirty = false;
       List<String> rows = new ArrayList<>();
       for (Entry<UUID, String> entry : this.ownerNames.entrySet()) {
@@ -314,7 +319,7 @@ public final class WarningManager {
       }
    }
 
-   public WarningManager.WarningResult warn(
+   public synchronized WarningManager.WarningResult warn(
       WarningManager.PlayerIdentity player, String detectionId, Location location, String machineType, String reason, String severity
    ) {
       if (!this.plugin.getSettings().getBoolean("warnings.enabled", true)) {
@@ -360,7 +365,7 @@ public final class WarningManager {
          case "KICK":
             Player onlinePlayer = this.plugin.getServer().getPlayer(player.id());
             if (onlinePlayer != null) {
-               onlinePlayer.kick(this.plugin.getMessageManager().component("warning.kick", Map.of("reason", reason)));
+               Sched.entity(this.plugin, onlinePlayer, () -> onlinePlayer.kick(this.plugin.getMessageManager().component("warning.kick", Map.of("reason", reason))));
             }
             break;
          case "BAN":
@@ -373,7 +378,7 @@ public final class WarningManager {
             this.plugin.getServer().getBanList(Type.NAME).addBan(player.name(), banReason, expiration, "FireOptimizer");
             Player bannedPlayer = this.plugin.getServer().getPlayer(player.id());
             if (bannedPlayer != null) {
-               bannedPlayer.kick(this.plugin.getMessageManager().component("warning.ban", Map.of("reason", banReason)));
+               Sched.entity(this.plugin, bannedPlayer, () -> bannedPlayer.kick(this.plugin.getMessageManager().component("warning.ban", Map.of("reason", banReason))));
             }
 
             this.plugin.getLogger().warning("Banned " + player.name() + " for " + days + " days after a confirmed lag-machine detection.");
@@ -384,23 +389,23 @@ public final class WarningManager {
       }
    }
 
-   public int count(UUID playerId) {
+   public synchronized int count(UUID playerId) {
       return this.warningCounts.getOrDefault(playerId, 0);
    }
 
-   public int maximum() {
+   public synchronized int maximum() {
       return Math.max(1, this.plugin.getSettings().getInt("warnings.maximum", 10));
    }
 
-   public String name(UUID playerId) {
+   public synchronized String name(UUID playerId) {
       return this.playerNames.getOrDefault(playerId, playerId.toString());
    }
 
-   public List<Map<?, ?>> history(UUID playerId) {
+   public synchronized List<Map<?, ?>> history(UUID playerId) {
       return List.copyOf(this.warningHistory.getOrDefault(playerId, List.of()));
    }
 
-   public List<WarningManager.PlayerRecord> records() {
+   public synchronized List<WarningManager.PlayerRecord> records() {
       return this.warningCounts
          .entrySet()
          .stream()
@@ -409,22 +414,22 @@ public final class WarningManager {
          .toList();
    }
 
-   public UUID findPlayer(String name) {
+   public synchronized UUID findPlayer(String name) {
       return this.playerNames.entrySet().stream().filter(entry -> entry.getValue().equalsIgnoreCase(name)).map(Entry::getKey).findFirst().orElse(null);
    }
 
-   public void reset(UUID playerId) {
+   public synchronized void reset(UUID playerId) {
       this.warningCounts.put(playerId, 0);
    }
 
-   public int adjust(UUID playerId, String name, int delta) {
+   public synchronized int adjust(UUID playerId, String name, int delta) {
       int value = (int)Math.max(0L, Math.min(this.maximum(), (long)this.warningCounts.getOrDefault(playerId, 0).intValue() + delta));
       this.warningCounts.put(playerId, value);
       this.playerNames.put(playerId, name);
       return value;
    }
 
-   public int set(UUID playerId, String name, int value) {
+   public synchronized int set(UUID playerId, String name, int value) {
       if (value >= 0 && value <= this.maximum()) {
          this.warningCounts.put(playerId, value);
          this.playerNames.put(playerId, name);

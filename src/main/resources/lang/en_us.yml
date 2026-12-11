@@ -77,7 +77,7 @@ gui:
       tooltip: "<muted>View and reset player warning records"
     reload:
       label: "<value>Reload Config"
-      tooltip: "<muted>Reload config.yml and messages.yml"
+      tooltip: "<muted>Reload config.yml and lang/*.yml"
     refresh:
       label: "<muted>Refresh"
       tooltip: "<muted>Update the numbers"
@@ -347,7 +347,7 @@ gui:
       done: "<success>Reset warnings for {player}."
 
 reload:
-  success: "<success>Configuration and messages.yml reloaded."
+  success: "<success>Configuration and lang/*.yml reloaded."
 
 permission:
   denied: "<critical>You don't have permission to do that."
@@ -365,7 +365,7 @@ help:
   descriptions:
     help: "Show this help."
     gui: "Open the optimizer menu."
-    reload: "Reload config.yml, discord.yml and messages.yml."
+    reload: "Reload config.yml, discord.yml and lang/*.yml."
     status: "Show server and plugin status."
     optimize: "Run a safe optimization pass now."
     performance: "Show TPS, MSPT and memory."
@@ -391,6 +391,7 @@ help:
     topchunks: "List the busiest chunks by entities."
     bar: "Toggle the live TPS/MSPT/RAM boss bar."
     case: "Record a lag case and get a link: /fo case [seconds] [note]."
+    web: "Open the live web map: /fo web [grant|revoke|list|logout]."
     version: "Show the running version, compatibility and the latest release."
     warnings: "Manage warning records."
 

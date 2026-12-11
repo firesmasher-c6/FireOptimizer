@@ -1,6 +1,12 @@
-# FireOptimizer 1.1.0+1.1.3
+# FireOptimizer 1.1.1+1.1.3
 
 The first public release of **FireOptimizer**: find lag machines, freeze them, and keep your server running at 20 TPS.
+
+## Unreleased changes
+- **Folia fixes:** lag machine analysis runs on the owning region, detectors and managers are thread-safe, kick/ban run on the player's thread, `/fo topchunks` works, and TPS/MSPT are estimated from the slowest player region instead of being fixed at 20.
+- Servers older than 1.21.6 run without the dialog menu and web viewer and fall back to text commands.
+- `messages.yml` is removed; all text is in `lang/<code>.yml` (an old `messages.yml` is migrated automatically).
+- Still not on Folia: mob AI culling, dynamic simulation distance, safe chunk unloading and per-type world entity counts.
 
 ## Highlights
 - **Lag machine detection** for redstone and hopper clocks, pistons, TNT cannons, falling-block duplicators, mob grinders, auto-crafters and armor stand machines.
@@ -28,7 +34,7 @@ Viewers can watch the map, machines, worlds and performance. Administrators can 
 - **Java** 21 (1.21.x) or Java 25 (26.x)
 
 ## Installation
-1. Download `FireOptimizer-1.1.0+1.1.3.jar` below.
+1. Download `FireOptimizer-1.1.1+1.1.3.jar` below.
 2. Put it in your `plugins/` folder and start the server (the Discord library downloads itself on first start).
 3. Run `/fireoptimizer gui`.
 

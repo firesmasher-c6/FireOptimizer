@@ -5,7 +5,7 @@
  *
  *  FireOptimizer  - FireSmasher (firesmasher-c6)
  *  KZOPTIMIZER    - Kaizen (arthurcpvp-tech)
- *  Full version  : 1.1.0+1.1.3
+ *  Full version  : 1.1.1+1.1.3
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -199,7 +199,7 @@ public final class MessageManager {
    public Component component(String path, Map<String, ?> placeholders) {
       String template = this.messages.getString(path);
       if (template == null) {
-         throw new IllegalArgumentException("Unknown messages.yml entry: " + path);
+         throw new IllegalArgumentException("Unknown lang entry: " + path);
       }
 
       Component component = deserializeColors(template);
@@ -236,7 +236,7 @@ public final class MessageManager {
    public String text(String path) {
       String value = this.messages.getString(path);
       if (value == null) {
-         throw new IllegalArgumentException("Unknown messages.yml entry: " + path);
+         throw new IllegalArgumentException("Unknown lang entry: " + path);
       } else {
          return value;
       }
@@ -245,7 +245,7 @@ public final class MessageManager {
    private static final Pattern LEGACY_OR_HEX = Pattern.compile("&#([0-9A-Fa-f]{6})|&([0-9a-fk-orA-FK-OR])");
    private static final MiniMessage MINI = MiniMessage.miniMessage();
 
-   /** Messages are MiniMessage. Old &a / &#RRGGBB codes from an edited messages.yml are converted first. */
+   /** Messages are MiniMessage. Old &a / &#RRGGBB codes from an edited lang file are converted first. */
    Component deserializeColors(String text) {
       return MINI.deserialize(legacyToMini(text), this.themeResolver());
    }
@@ -336,7 +336,7 @@ public final class MessageManager {
          };
          String color = this.messages.getString("colors." + colorKey);
          if (color == null || !HEX_VALUE.matcher(color).matches()) {
-            throw new IllegalStateException("Invalid messages.yml color: colors." + colorKey);
+            throw new IllegalStateException("Invalid lang color: colors." + colorKey);
          }
 
          String tag = matcher.group(1).equals("</") ? "</" + color + ">" : "<" + color + ">";
