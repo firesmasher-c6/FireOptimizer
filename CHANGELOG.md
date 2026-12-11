@@ -5,7 +5,7 @@ All notable changes to FireOptimizer are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions use the scheme `<FireOptimizer version>+<KZOptimizer version it descends from>`.
 
-## [1.1.1+1.1.3] - 2026-12-10
+## [1.1.1+1.1.3]
 
 ### Fixed
 - **Folia:** machine analysis (the block flood-fill) now runs on the region that owns the machine instead of the global thread, and skips chunks owned by another region.
@@ -25,6 +25,8 @@ Versions use the scheme `<FireOptimizer version>+<KZOptimizer version it descend
 ### Known limits on Folia
 - Per-world mob and item counts only report totals, so the per-world mob and item limits do not trigger there.
 - Mob AI culling, dynamic simulation distance and safe chunk unloading stay disabled.
+
+## [1.1.0+1.1.3] - 2026-12-10
 
 ### Added
 - **Live web map** (`/fo web`): a browser dashboard with a top-down map of every generated chunk, lag machines and players marked on it, and Overview, Machines, Worlds and Redstone pages. The map never generates terrain and renders a few chunks at a time (`web.chunks-per-pass` in `plugin.yml`).
