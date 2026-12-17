@@ -1,4 +1,4 @@
-# FireOptimizer 1.1.1+1.1.3
+# FireOptimizer 1.1.2+1.1.3
 
 The first public release of **FireOptimizer**: find lag machines, freeze them, and keep your server running at 20 TPS.
 

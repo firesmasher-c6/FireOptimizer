@@ -4,6 +4,10 @@ All notable changes to FireOptimizer are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions use the scheme `<FireOptimizer version>+<KZOptimizer version it descends from>`.
+## [1.1.2+1.1.3]
+
+## Changed
+- Changed **FireOptimizer** url to `https://fireoptimizer.go.altare.global`
 
 ## [1.1.1+1.1.3]
 

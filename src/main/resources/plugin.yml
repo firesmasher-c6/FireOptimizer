@@ -11,12 +11,12 @@ libraries:
 # Lag case uploads (/fo case). Kept here, inside the jar, so servers can't change where cases go.
 cases:
   enabled: true
-  upload-url: "https://fireoptimizer.srein.xyz/api/v1/cases"
+  upload-url: "https://fireoptimizer.go.altare.global/api/v1/cases"
   default-seconds: 30            # 5-300
 # Live web map (/fo web viewer|admin).
 web:
   enabled: true
-  url: "https://fireoptimizer.srein.xyz"
+  url: "https://fireoptimizer.go.altare.global"
   session-minutes: 60            # how long one approved login lasts
   chunks-per-pass: 4             # map render speed (a pass runs every 2 ticks)
 commands:
